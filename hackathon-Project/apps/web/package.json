@@ -1,0 +1,9 @@
+{
+  "name": "coolsight-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Exact frontend copied from hackathon-Project/docs/index.html",
+  "scripts": {
+    "dev": "node -e \"console.log('Open http://localhost:4000 after running: npm --prefix backend start')\""
+  }
+}

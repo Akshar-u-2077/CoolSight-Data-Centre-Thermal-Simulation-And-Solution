@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-11T18:23:52.035398+00:00",
+  "sources": [
+    {
+      "id": "jeorgexyz/hvac_sensor_data",
+      "url": "https://huggingface.co/datasets/jeorgexyz/hvac_sensor_data",
+      "license": "MIT",
+      "rowsFetched": 400,
+      "fieldsUsed": [
+        "temperature_c",
+        "airflow_cfm",
+        "fan_speed_pct",
+        "humidity_pct",
+        "equipment_id"
+      ]
+    },
+    {
+      "id": "hackermango/HyderabadUniversity_HVAC_Dataset",
+      "url": "https://huggingface.co/datasets/hackermango/HyderabadUniversity_HVAC_Dataset",
+      "license": "CC-BY-4.0",
+      "rowsFetched": 300,
+      "fieldsUsed": [
+        "timestamp",
+        "indoor_temperature_c",
+        "outdoor_temperature_c",
+        "temperature_setpoint_c",
+        "estimated_hvac_power_kw",
+        "reference_hvac_cooling_level_pct"
+      ]
+    }
+  ],
+  "mappingNotes": "Real temperature, airflow, fan speed, humidity, and HVAC power dynamics from the two public Hugging Face datasets are normalized into a 3-zone, 12-rack data centre hall topology so CoolSight can replay authentic sensor variability against rack-level thermal limits.",
+  "ticks": 60,
+  "totalReadings": 720
+}
