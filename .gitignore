@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.venv/
+.venv-local/
+.env
+.env.*
+!.env.example
+*.key
+/Report/SE4042_Report_Draft.md
+/documentation/10_AI_Usage_and_Development_Process.md

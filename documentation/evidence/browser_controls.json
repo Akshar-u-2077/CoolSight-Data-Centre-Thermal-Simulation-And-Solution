@@ -1,0 +1,22 @@
+{
+  "initialMode": "single",
+  "initialTemp": 293.15,
+  "singleStarted": true,
+  "singlePaused": true,
+  "singleResumed": true,
+  "singleEditPauses": true,
+  "singleReset": true,
+  "singleCompletion": {
+    "temperatureK": 301.3318181818156,
+    "maxK": 301.3318181818156,
+    "maxW": 41818.18181815629,
+    "time": 86400,
+    "status": "Notebook baseline comparison — PASS",
+    "result": "Calculated baseline: maximum temperature 28.1818 °C; maximum thermal cooling demand 41.8182 kW. Comparison: within ±0.02 of the approximate notebook reference values."
+  },
+  "spatialPending": true,
+  "spatialPaused": true,
+  "spatialResumed": true,
+  "spatialDistributionReset": true,
+  "spatialNumericReset": true
+}

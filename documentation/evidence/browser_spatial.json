@@ -1,0 +1,91 @@
+{
+  "time": 86400,
+  "peaks": [
+    301.3318181818156,
+    41818.18181815609
+  ],
+  "checkpoints": {
+    "0": {
+      "meanK": 293.14999999999674,
+      "maximumK": 293.15,
+      "minimumK": 293.15
+    },
+    "6": {
+      "meanK": 301.33181818137894,
+      "maximumK": 301.3318181813759,
+      "minimumK": 301.3318181813759
+    },
+    "12": {
+      "meanK": 301.33181818181714,
+      "maximumK": 301.3318181818156,
+      "minimumK": 301.3318181818156
+    },
+    "24": {
+      "meanK": 301.33181818181714,
+      "maximumK": 301.3318181818156,
+      "minimumK": 301.3318181818156
+    }
+  },
+  "verification": {
+    "checks": {
+      "dimensions": true,
+      "initialFinite": true,
+      "serverWeightsNormalized": true,
+      "coolingWeightsNormalized": true,
+      "zeroInitialDiffusion": true,
+      "insulatedDiffusionConservation": true,
+      "timestepWithinUncappedLimit": true,
+      "initialFieldMatchesNotebook": true,
+      "oneStepMatchesNotebook": true,
+      "totalItHeatConserved": true,
+      "coolingWithinCapacity": true,
+      "finiteThroughout": true,
+      "energyBalanceWithinTolerance": true,
+      "allCheckpointStatisticsMatch": true,
+      "finalFieldMatchesNotebook": true,
+      "totalItHeatMatchesNotebook": true,
+      "finalCoolingMatchesNotebook": true,
+      "finalPassiveExchangeMatchesNotebook": true
+    },
+    "initialLaplacianMaximum": 0,
+    "netDiffusionW": 6.38378239159465e-16,
+    "timestepLimit": 666.6666666666666,
+    "initialFieldErrorK": 0,
+    "oneStepErrorK": 0,
+    "passed": true,
+    "maximumCheckpointErrorK": 3.240074875066057e-12,
+    "finalFieldErrorK": 0,
+    "referenceErrors": {
+      "itHeatW": 2.9831426218152046e-10,
+      "coolingW": 2.0372681319713593e-10,
+      "passiveW": 2.1827872842550278e-11,
+      "integratedItJ": 0,
+      "integratedCoolingJ": 0.0002913475036621094,
+      "integratedPassiveJ": 0.00014960765838623047,
+      "storedEnergyJ": 0.000015348196029663086,
+      "integratedNetJ": 0.0004412233829498291
+    },
+    "storedEnergyJ": 81818181.81817164,
+    "energyResidualJ": -0.002112746238708496
+  },
+  "integrated": [
+    4320000000.000001,
+    3540223191.513043,
+    697958626.6666738
+  ],
+  "end": {
+    "meanTemperature": 301.33181818181714,
+    "maximumTemperature": 301.3318181818156,
+    "minimumTemperature": 301.3318181818156,
+    "itHeatW": 50000.00000000031,
+    "coolingRequestW": 41818.18181815609,
+    "coolingW": 41818.18181815609,
+    "passiveW": 8181.81818181565,
+    "capacityFactor": 1
+  },
+  "panel": "Notebook spatial baseline comparison — PASS\n\nInitial-field error 0.000e+0 K; zero initial diffusion; one-step field error 0.000e+0 K. 6/12/24 h mean/max/min errors ≤ 3.240e-12 K; final 600-cell field max error 0.000e+0 K. Cooling peak 41.8182 kW / 45.00 kW capacity.\n\nIT final/integrated errors: 2.98e-10 W / 0.00e+0 J; cooling: 2.04e-10 W / 2.91e-4 J; passive: 2.18e-11 W / 1.50e-4 J. Energy residual -2.113e-3 J; tolerance 0.05 J. All checks passed.",
+  "canvases": [
+    640,
+    640
+  ]
+}

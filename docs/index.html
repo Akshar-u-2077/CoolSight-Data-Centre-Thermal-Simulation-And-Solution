@@ -1,0 +1,2604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Data Centre Thermal Simulation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #58677d;
+      --line: #d7e0eb;
+      --paper: #fff;
+      --page: #f4f7fb;
+      --blue: #1769aa;
+      --blue-pale: #eaf3fb;
+      --teal: #087f8c;
+      --orange: #bb5a16;
+      --green: #18794e;
+      --red: #b42318;
+      --shadow: 0 12px 32px rgb(23 36 59 / 7%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    header {
+      padding: 28px max(22px, calc((100% - 1180px) / 2));
+      background: linear-gradient(120deg, #10243e, #174a70);
+      color: #fff;
+    }
+
+    header p { margin: 6px 0 0; color: #d8e7f4; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 1.14rem; }
+    h3 { margin: 0 0 8px; font-size: 1rem; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+      gap: 18px;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .controls { align-self: start; }
+    .intro { margin: -4px 0 18px; color: var(--muted); font-size: .94rem; }
+    .control { margin: 18px 0; }
+    .mode-control select,
+    .server-distribution-control select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-weight: 650;
+    }
+    .value { color: var(--blue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); }
+    .range-limits { display: flex; justify-content: space-between; color: var(--muted); font-size: .82rem; }
+
+    .button-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 20px; }
+    button {
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--blue);
+      border-radius: 8px;
+      background: var(--blue);
+      color: white;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button.secondary { background: white; color: var(--blue); }
+    button:hover:not(:disabled) { filter: brightness(.94); }
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #f5b942;
+      outline-offset: 2px;
+    }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .run-note { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); font-size: .88rem; }
+
+    .outputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .metric {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfe;
+    }
+    .metric-label { display: block; color: var(--muted); font-size: .82rem; }
+    .metric-value { display: block; margin-top: 3px; font-size: 1.16rem; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .capacity-reached { color: var(--orange); }
+    .capacity-not-reached { color: var(--green); }
+    .spatial-only-metric[hidden] { display: none; }
+    .spatial-progress[hidden] { display: none; }
+    .comparison-control[hidden] { display: none; }
+    .comparison-card[hidden] { display: none; }
+    .comparison-card {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+    }
+    .comparison-card p { margin: 0 0 10px; color: var(--muted); }
+    .comparison-status { min-height: 1.5em; }
+    .comparison-table-wrap { overflow-x: auto; }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+    .comparison-table th,
+    .comparison-table td {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .comparison-table th { background: #f4f7fb; }
+    .comparison-heatmaps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .comparison-heatmap-panel {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfcfe;
+    }
+    .comparison-heatmap-panel h4 {
+      margin: 0 0 8px;
+      font-size: .92rem;
+      line-height: 1.35;
+    }
+    .comparison-heatmap-panel canvas {
+      width: 100%;
+      height: 280px;
+    }
+    .comparison-scale {
+      margin: 8px 0 12px;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .comparison-scale-bar {
+      height: 12px;
+      margin-top: 5px;
+      border-radius: 3px;
+      background: linear-gradient(to right, #313695, #4575b4, #ffffbf, #fdae61, #a50026);
+    }
+    @media (max-width: 720px) {
+      .comparison-heatmaps { grid-template-columns: 1fr; }
+      .comparison-heatmap-panel canvas { height: 300px; }
+    }
+    .spatial-progress {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfe;
+    }
+    .spatial-progress-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .spatial-progress-heading strong {
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .spatial-progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dfe7f0;
+    }
+    .spatial-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--blue);
+    }
+
+    .chart-card {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+    }
+    .chart-card p { margin: -3px 0 8px; color: var(--muted); font-size: .88rem; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 280px;
+    }
+    .spatial-heatmap-card[hidden] { display: none; }
+    .spatial-heatmap-card canvas { height: 440px; }
+    .spatial-heatmap-card .heatmap-stats {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .spatial-heatmap-card .heatmap-note { margin: 6px 0 0; }
+    .heatmap-legend { margin: 10px 8px 0 58px; }
+    .heatmap-legend-title { margin-bottom: 4px; color: var(--muted); font-size: .84rem; }
+    .heatmap-gradient {
+      height: 14px;
+      border: 1px solid #718096;
+      border-radius: 3px;
+      background: linear-gradient(
+        to right,
+        #313695 0%,
+        #4575b4 25%,
+        #ffffbf 50%,
+        #fdae61 75%,
+        #a50026 100%
+      );
+    }
+    .heatmap-legend-ticks {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .validation {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid #b8d7c8;
+      border-radius: 10px;
+      background: #f2faf6;
+    }
+    .validation.pending { border-color: var(--line); background: #f8fafc; }
+    .validation h3 { color: var(--green); }
+    .validation.pending h3 { color: var(--muted); }
+    .validation p { margin: 5px 0 0; }
+    .validation .detail { color: var(--muted); font-size: .9rem; }
+
+    details {
+      max-width: 1176px;
+      margin: 0 auto 24px;
+      padding: 17px 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { margin: 12px 0 0; color: var(--muted); }
+    .model-equations {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .equation {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--blue-pale);
+      color: var(--ink);
+      font: .9rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow-wrap: anywhere;
+    }
+    footer { padding: 0 22px 24px; color: var(--muted); text-align: center; font-size: .86rem; }
+
+    @media (max-width: 850px) {
+      main { grid-template-columns: 1fr; }
+      .controls { width: 100%; }
+      details { margin-right: 22px; margin-left: 22px; }
+    }
+    @media (max-width: 560px) {
+      header { padding: 22px; }
+      main { padding: 14px; gap: 14px; }
+      .panel { padding: 16px; }
+      .outputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .button-row { gap: 6px; }
+      button { padding: 7px 5px; font-size: .92rem; }
+      canvas { height: 240px; }
+      .spatial-heatmap-card canvas { height: 330px; }
+      .heatmap-legend { margin-left: 46px; }
+      details { margin-right: 14px; margin-left: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How Does Server Load Affect Data Centre Cooling Requirements?</h1>
+    <p id="appSubtitle">Data Centre Thermal Simulation · Interactive single-zone mode</p>
+  </header>
+
+  <main>
+    <section class="panel controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">Simulation controls</h2>
+      <p class="intro">Adjust a parameter, then press Reset to apply it to a new run.</p>
+
+      <div class="control mode-control">
+        <label for="simulationMode"><span>Simulation mode</span></label>
+        <select id="simulationMode">
+          <option value="single">Single-Zone</option>
+          <option value="spatial">2D Spatial Simulation</option>
+        </select>
+      </div>
+      <p id="modeNote" class="run-note">Single-zone baseline; use the controls below to set parameters.</p>
+
+      <div id="serverDistributionControl" class="control server-distribution-control" hidden>
+        <label for="serverDistribution"><span>Server heat distribution</span></label>
+        <select id="serverDistribution">
+          <option value="uniform">Uniform Distribution</option>
+          <option value="localized">Localized Rack Distribution</option>
+        </select>
+      </div>
+
+      <div id="coolingDistributionControl" class="control server-distribution-control" hidden>
+        <label for="coolingDistribution"><span>Cooling distribution</span></label>
+        <select id="coolingDistribution">
+          <option value="uniform">Uniform Cooling</option>
+          <option value="localized">Localized Cooling</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label for="workload">
+          <span>Server workload</span>
+          <span class="value" id="workloadValue">100%</span>
+        </label>
+        <input id="workload" type="range" min="0" max="100" step="1" value="100">
+        <div class="range-limits"><span>0%</span><span>100%</span></div>
+      </div>
+
+      <div class="control">
+        <label for="ambient">
+          <span>Ambient temperature</span>
+          <span class="value" id="ambientValue">20.0 °C</span>
+        </label>
+        <input id="ambient" type="range" min="15" max="35" step="0.5" value="20">
+        <div class="range-limits"><span>15 °C</span><span>35 °C</span></div>
+      </div>
+
+      <div class="control">
+        <label for="capacity">
+          <span>Maximum cooling capacity</span>
+          <span class="value" id="capacityValue">45.0 kW thermal</span>
+        </label>
+        <input id="capacity" type="range" min="20" max="60" step="1" value="45">
+        <div class="range-limits"><span>20 kW thermal</span><span>60 kW thermal</span></div>
+      </div>
+
+      <div id="setpointControl" class="control" hidden>
+        <label for="setpoint">
+          <span>Cooling setpoint</span>
+          <span class="value" id="setpointValue">24.0 °C</span>
+        </label>
+        <input id="setpoint" type="range" min="15" max="35" step="0.5" value="24">
+        <div class="range-limits"><span>15 °C</span><span>35 °C</span></div>
+      </div>
+      <p id="singleZoneSettingsStatus" class="run-note" role="status" hidden></p>
+      <p id="spatialSettingsStatus" class="run-note" role="status" hidden></p>
+
+      <div id="comparisonControl" class="control comparison-control" hidden>
+        <button id="compareHeatDistributionsButton" type="button">
+          Compare Heat Distributions
+        </button>
+        <p class="run-note">Fixed experiment with 100% workload, 45 kW capacity, a 24 °C setpoint, and 20 °C ambient.</p>
+      </div>
+
+      <div class="button-row" aria-label="Simulation actions">
+        <button id="startButton" type="button">Start</button>
+        <button id="pauseButton" class="secondary" type="button" disabled>Pause</button>
+        <button id="resetButton" class="secondary" type="button">Reset</button>
+      </div>
+      <p id="runStatus" class="run-note" role="status" aria-live="polite">Ready. Press Start to run the 24-hour simulation.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="results-title">
+      <h2 id="results-title">Live simulation results</h2>
+      <div class="outputs" aria-live="polite">
+        <div class="metric"><span class="metric-label">Simulation time</span><span class="metric-value" id="timeOutput">0.00 h</span></div>
+        <div class="metric"><span class="metric-label" id="temperatureMetricLabel">Current zone temperature</span><span class="metric-value" id="temperatureOutput">20.00 °C</span></div>
+        <div class="metric"><span class="metric-label">Current server heat generation</span><span class="metric-value" id="serverHeatOutput">50.00 kW</span></div>
+        <div class="metric"><span class="metric-label">Current active thermal cooling demand</span><span class="metric-value" id="coolingOutput">0.00 kW</span></div>
+        <div class="metric"><span class="metric-label" id="maximumTemperatureMetricLabel">Maximum temperature reached</span><span class="metric-value" id="maximumTemperatureOutput">20.00 °C</span></div>
+        <div class="metric spatial-only-metric" id="temperatureRangeMetric" hidden>
+          <span class="metric-label">Temperature range</span>
+          <span class="metric-value" id="temperatureRangeOutput">0.00 °C</span>
+        </div>
+        <div class="metric spatial-only-metric" id="hotspotMetric" hidden>
+          <span class="metric-label">Hotspot cells · zero-based (x, y) grid indices</span>
+          <span class="metric-value" id="hotspotOutput">1 cell · (0, 0)</span>
+        </div>
+        <div class="metric spatial-only-metric" id="capacityUtilizationMetric" hidden>
+          <span class="metric-label">Cooling capacity utilization</span>
+          <span class="metric-value" id="capacityUtilizationOutput">0.00%</span>
+        </div>
+        <div class="metric"><span class="metric-label">Cooling capacity status</span><span class="metric-value" id="capacityStatus">45.00 kW · not reached</span></div>
+      </div>
+
+      <div id="spatialProgress" class="spatial-progress" hidden>
+        <div class="spatial-progress-heading">
+          <span id="spatialProgressLabel">Elapsed simulation time</span>
+          <strong id="spatialProgressText">0.00 h · 0%</strong>
+        </div>
+        <div id="spatialProgressBar" class="spatial-progress-track"
+          role="progressbar"
+          aria-label="Elapsed 2D spatial simulation time"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0">
+          <div id="spatialProgressFill" class="spatial-progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="spatialHeatmapCard" class="chart-card spatial-heatmap-card" hidden>
+        <h3>Spatial temperature heatmap</h3>
+        <p id="spatialHeatmapStats" class="heatmap-stats" aria-live="polite">
+          Simulation time 0.00 h · Mean 20.00 °C · Maximum 20.00 °C · Minimum 20.00 °C
+        </p>
+        <canvas id="spatialHeatmap" role="img"
+          aria-label="Spatial temperature heatmap of the 30 by 20 cell, 30 metre by 20 metre domain at 0 hours.">
+        </canvas>
+        <p id="rackLegend" class="heatmap-note" hidden>
+          Rack locations: row indices 5–14, column indices 4–8 and 21–25.
+        </p>
+        <p id="coolingLegend" class="heatmap-note" hidden>
+          Cooling locations: all 20 rows in column indices 0 and 29.
+        </p>
+        <div class="heatmap-legend" aria-label="Temperature colour legend">
+          <div class="heatmap-legend-title">Temperature (°C)</div>
+          <div class="heatmap-gradient" aria-hidden="true"></div>
+          <div class="heatmap-legend-ticks" aria-hidden="true">
+            <span>15</span><span>20</span><span>25</span><span>30</span><span>35</span>
+          </div>
+        </div>
+        <p class="heatmap-note">
+          Fixed colour scale: 15–35 °C; values outside this range use the end colours.
+          This is a simplified depth-averaged thermal model, not airflow CFD.
+        </p>
+      </div>
+
+      <div id="heatDistributionComparison" class="comparison-card" hidden>
+        <h3>Four-Scenario Combined Distribution Comparison</h3>
+        <p>All four scenarios use a 20 °C initial field, 100% workload, 20 °C ambient, 45 kW thermal capacity, a 24 °C setpoint, and 10-second steps over 24 hours.</p>
+        <p id="comparisonStatus" class="comparison-status" role="status" aria-live="polite">Ready to compare.</p>
+
+        <div id="comparisonScaleText" class="comparison-scale">Shared temperature scale: —</div>
+        <div class="comparison-scale-bar" aria-hidden="true"></div>
+
+        <div id="comparisonHeatmaps" class="comparison-heatmaps">
+          <div class="comparison-heatmap-panel">
+            <h4>A — Uniform server heat + uniform cooling</h4>
+            <canvas id="comparisonHeatmapA" role="img" aria-label="Scenario A final temperature heatmap"></canvas>
+          </div>
+          <div class="comparison-heatmap-panel">
+            <h4>B — Localized server heat + uniform cooling</h4>
+            <canvas id="comparisonHeatmapB" role="img" aria-label="Scenario B final temperature heatmap"></canvas>
+          </div>
+          <div class="comparison-heatmap-panel">
+            <h4>C — Uniform server heat + localized cooling</h4>
+            <canvas id="comparisonHeatmapC" role="img" aria-label="Scenario C final temperature heatmap"></canvas>
+          </div>
+          <div class="comparison-heatmap-panel">
+            <h4>D — Localized server heat + localized cooling</h4>
+            <canvas id="comparisonHeatmapD" role="img" aria-label="Scenario D final temperature heatmap"></canvas>
+          </div>
+        </div>
+
+        <div class="comparison-table-wrap">
+          <table class="comparison-table" aria-label="Four-scenario heat distribution comparison results">
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                <th scope="col">A: Uniform / Uniform</th>
+                <th scope="col">B: Localized / Uniform</th>
+                <th scope="col">C: Uniform / Localized</th>
+                <th scope="col">D: Localized / Localized</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody">
+              <tr><th scope="row">Mean temperature</th><td id="comparisonAMean">—</td><td id="comparisonBMean">—</td><td id="comparisonCMean">—</td><td id="comparisonDMean">—</td></tr>
+              <tr><th scope="row">Maximum temperature</th><td id="comparisonAMax">—</td><td id="comparisonBMax">—</td><td id="comparisonCMax">—</td><td id="comparisonDMax">—</td></tr>
+              <tr><th scope="row">Minimum temperature</th><td id="comparisonAMin">—</td><td id="comparisonBMin">—</td><td id="comparisonCMin">—</td><td id="comparisonDMin">—</td></tr>
+              <tr><th scope="row">Temperature range</th><td id="comparisonARange">—</td><td id="comparisonBRange">—</td><td id="comparisonCRange">—</td><td id="comparisonDRange">—</td></tr>
+              <tr><th scope="row">Hotspots</th><td id="comparisonAHotspots">—</td><td id="comparisonBHotspots">—</td><td id="comparisonCHotspots">—</td><td id="comparisonDHotspots">—</td></tr>
+              <tr><th scope="row">Peak cooling</th><td id="comparisonAPeakCooling">—</td><td id="comparisonBPeakCooling">—</td><td id="comparisonCPeakCooling">—</td><td id="comparisonDPeakCooling">—</td></tr>
+              <tr><th scope="row">Peak capacity utilization</th><td id="comparisonAPeakUtilization">—</td><td id="comparisonBPeakUtilization">—</td><td id="comparisonCPeakUtilization">—</td><td id="comparisonDPeakUtilization">—</td></tr>
+              <tr><th scope="row">Final cooling demand</th><td id="comparisonAFinalCooling">—</td><td id="comparisonBFinalCooling">—</td><td id="comparisonCFinalCooling">—</td><td id="comparisonDFinalCooling">—</td></tr>
+              <tr><th scope="row">Integrated IT heat</th><td id="comparisonAIT">—</td><td id="comparisonBIT">—</td><td id="comparisonCIT">—</td><td id="comparisonDIT">—</td></tr>
+              <tr><th scope="row">Integrated cooling</th><td id="comparisonACooling">—</td><td id="comparisonBCooling">—</td><td id="comparisonCCooling">—</td><td id="comparisonDCooling">—</td></tr>
+              <tr><th scope="row">Integrated passive exchange</th><td id="comparisonAPassive">—</td><td id="comparisonBPassive">—</td><td id="comparisonCPassive">—</td><td id="comparisonDPassive">—</td></tr>
+              <tr><th scope="row">Stored energy change</th><td id="comparisonAStored">—</td><td id="comparisonBStored">—</td><td id="comparisonCStored">—</td><td id="comparisonDStored">—</td></tr>
+              <tr><th scope="row">Energy residual</th><td id="comparisonAResidual">—</td><td id="comparisonBResidual">—</td><td id="comparisonCResidual">—</td><td id="comparisonDResidual">—</td></tr>
+              <tr><th scope="row">Completion and validation</th><td id="comparisonAStatus">—</td><td id="comparisonBStatus">—</td><td id="comparisonCStatus">—</td><td id="comparisonDStatus">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 id="temperatureChartTitle">Zone temperature</h3>
+        <p id="temperatureChartDescription">Temperature (°C) over simulated time (hours)</p>
+        <canvas id="temperatureChart" role="img" aria-label="Line chart of zone temperature in degrees Celsius over simulation time in hours"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3 id="coolingChartTitle">Active thermal cooling demand</h3>
+        <p id="coolingChartDescription">Heat-removal rate (kW thermal) over simulated time (hours)</p>
+        <canvas id="coolingChart" role="img" aria-label="Line chart of active thermal cooling demand in kilowatts over simulation time in hours, including cooling capacity"></canvas>
+      </div>
+
+      <section id="validation" class="validation pending" aria-live="polite">
+        <h3>Notebook baseline comparison</h3>
+        <p id="validationResult">Available when a simulation run finishes.</p>
+        <p class="detail">The baseline is calculated by this page using the model at 100% workload, 20 °C ambient, 45 kW thermal capacity, 20 °C initial temperature, 10 s steps, and 24 simulated hours. Approximate notebook reference: 28.18 °C maximum temperature and 41.82 kW thermal maximum cooling demand.</p>
+      </section>
+    </section>
+  </main>
+
+  <details>
+    <summary>About / How to use</summary>
+    <p>This browser simulation represents one well-mixed data-centre zone. Server workload is an input from 0% to 100%; higher workload increases the modeled server heat generation. Ambient temperature changes passive heat exchange with the surroundings. Cooling capacity is the maximum active thermal heat-removal rate, not electrical power consumption.</p>
+    <p>The 2D Spatial Simulation mode uses a 30 m × 20 m depth-averaged grid with uniform or localized distributions. Its default settings match the notebook spatial baseline. The heatmap shows the solver's temperature field. The model represents heat diffusion and does not resolve airflow.</p>
+    <p>The temperature plot shows the zone temperature or spatial mean in degrees Celsius over simulated hours. The cooling plot shows active thermal cooling demand and a line for the selected capacity. Each run covers 24 simulated hours and uses a 10-second Forward Euler time step.</p>
+    <p>Change a control and press Reset to start again from the initial temperature using the selected settings. Start begins or resumes; Pause keeps the current simulation state. The model and parameter values are simplified illustrative assumptions, not measurements from a real data centre.</p>
+    <div class="model-equations" aria-label="Model equations">
+      <div class="equation">P_IT(u) = P_idle + (P_max - P_idle) × u</div>
+      <div class="equation">Q_cool(T) = min(Q_max, K_cool × max(T - T_set, 0))</div>
+      <div class="equation">C × dT/dt = P_IT - Q_cool - UA × (T - T_amb)</div>
+      <div class="equation">T_next = T_current + dt × net heat rate / C</div>
+    </div>
+  </details>
+
+  <footer>
+    Cooling demand is reported as thermal heat removal. Model values are illustrative; outputs are simulated, not measured facility data.
+  </footer>
+
+  <script>
+    "use strict";
+
+    // Baseline model parameters match the Colab notebook.
+    const MODEL = Object.freeze({
+      thermalCapacity: 10_000_000, // J/K
+      idleServerPower: 10_000, // W
+      maximumServerPower: 50_000, // W
+      coolingResponse: 10_000, // W/K
+      setpointTemperature: 297.15, // K
+      passiveConductance: 1_000, // W/K
+      timeStep: 10, // simulated seconds
+      duration: 24 * 60 * 60, // simulated seconds
+      initialTemperature: 293.15 // K
+    });
+
+    const BASELINE = Object.freeze({
+      workload: 1,
+      ambientTemperature: 293.15, // K
+      coolingCapacity: 45_000 // W thermal
+    });
+
+    const VALIDATION_REFERENCE = Object.freeze({
+      maximumTemperatureC: 28.18,
+      maximumCoolingKw: 41.82,
+      tolerance: 0.02
+    });
+
+    const elements = {
+      workload: document.getElementById("workload"),
+      ambient: document.getElementById("ambient"),
+      capacity: document.getElementById("capacity"),
+      setpoint: document.getElementById("setpoint"),
+      workloadValue: document.getElementById("workloadValue"),
+      ambientValue: document.getElementById("ambientValue"),
+      capacityValue: document.getElementById("capacityValue"),
+      setpointValue: document.getElementById("setpointValue"),
+      setpointControl: document.getElementById("setpointControl"),
+      singleZoneSettingsStatus: document.getElementById("singleZoneSettingsStatus"),
+      spatialSettingsStatus: document.getElementById("spatialSettingsStatus"),
+      start: document.getElementById("startButton"),
+      pause: document.getElementById("pauseButton"),
+      reset: document.getElementById("resetButton"),
+      runStatus: document.getElementById("runStatus"),
+      time: document.getElementById("timeOutput"),
+      temperature: document.getElementById("temperatureOutput"),
+      temperatureLabel: document.getElementById("temperatureMetricLabel"),
+      serverHeat: document.getElementById("serverHeatOutput"),
+      cooling: document.getElementById("coolingOutput"),
+      maximumTemperature: document.getElementById("maximumTemperatureOutput"),
+      maximumTemperatureLabel: document.getElementById("maximumTemperatureMetricLabel"),
+      capacityStatus: document.getElementById("capacityStatus"),
+      appSubtitle: document.getElementById("appSubtitle"),
+      validation: document.getElementById("validation"),
+      validationResult: document.getElementById("validationResult"),
+      validationDetail: document.querySelector("#validation .detail"),
+      temperatureChart: document.getElementById("temperatureChart"),
+      coolingChart: document.getElementById("coolingChart"),
+      spatialHeatmapCard: document.getElementById("spatialHeatmapCard"),
+      spatialHeatmap: document.getElementById("spatialHeatmap"),
+      spatialHeatmapStats: document.getElementById("spatialHeatmapStats"),
+      temperatureRangeMetric: document.getElementById("temperatureRangeMetric"),
+      temperatureRange: document.getElementById("temperatureRangeOutput"),
+      hotspotMetric: document.getElementById("hotspotMetric"),
+      hotspot: document.getElementById("hotspotOutput"),
+      capacityUtilizationMetric: document.getElementById("capacityUtilizationMetric"),
+      capacityUtilization: document.getElementById("capacityUtilizationOutput"),
+      spatialProgress: document.getElementById("spatialProgress"),
+      spatialProgressText: document.getElementById("spatialProgressText"),
+      spatialProgressBar: document.getElementById("spatialProgressBar"),
+      spatialProgressFill: document.getElementById("spatialProgressFill"),
+      simulationMode: document.getElementById("simulationMode"),
+      serverDistributionControl: document.getElementById("serverDistributionControl"),
+      serverDistribution: document.getElementById("serverDistribution"),
+      rackLegend: document.getElementById("rackLegend"),
+      coolingDistributionControl: document.getElementById("coolingDistributionControl"),
+      coolingDistribution: document.getElementById("coolingDistribution"),
+      coolingLegend: document.getElementById("coolingLegend"),
+      comparisonControl: document.getElementById("comparisonControl"),
+      compareHeatDistributionsButton: document.getElementById("compareHeatDistributionsButton"),
+      heatDistributionComparison: document.getElementById("heatDistributionComparison"),
+      comparisonStatus: document.getElementById("comparisonStatus"),
+      comparisonScaleText: document.getElementById("comparisonScaleText"),
+      comparisonHeatmapA: document.getElementById("comparisonHeatmapA"),
+      comparisonHeatmapB: document.getElementById("comparisonHeatmapB"),
+      comparisonHeatmapC: document.getElementById("comparisonHeatmapC"),
+      comparisonHeatmapD: document.getElementById("comparisonHeatmapD"),
+      modeNote: document.getElementById("modeNote"),
+      temperatureChartTitle: document.getElementById("temperatureChartTitle"),
+      temperatureChartDescription: document.getElementById("temperatureChartDescription"),
+      coolingChartTitle: document.getElementById("coolingChartTitle"),
+      coolingChartDescription: document.getElementById("coolingChartDescription")
+    };
+
+    const state = {
+      running: false,
+      frameId: null,
+      time: 0,
+      configuration: BASELINE,
+      temperature: MODEL.initialTemperature,
+      maximumTemperature: MODEL.initialTemperature,
+      maximumCooling: 0,
+      times: [],
+      temperatures: [],
+      coolingDemands: []
+    };
+
+    const SPATIAL_MODEL = Object.freeze({
+      lengthX: 30, // m
+      lengthY: 20, // m
+      cellsX: 30,
+      cellsY: 20,
+      diffusivity: 1e-4, // m^2/s
+      timeStep: 10, // s
+      duration: 24 * 60 * 60, // s
+      initialTemperature: 293.15 // K
+    });
+
+    const SPATIAL_BASELINE = Object.freeze({
+      workload: 1,
+      ambientTemperature: 293.15, // K
+      coolingCapacity: 45_000, // W thermal
+      setpointTemperature: MODEL.setpointTemperature,
+      serverDistribution: "uniform",
+      coolingDistribution: "uniform"
+    });
+
+    const SPATIAL_NOTEBOOK_REFERENCE = Object.freeze({
+      timestepLimit: 666.6666666666666, // s, notebook uncapped local-sink limit
+      checkpoints: Object.freeze({
+        0: 293.15,
+        1: 293.2,
+        6: 301.331818181376,
+        12: 301.3318181818156,
+        24: 301.3318181818156
+      }),
+      itHeatW: 50_000.000000000015,
+      itIntegratedJ: 4_320_000_000.000001,
+      coolingFinalW: 41_818.18181815629,
+      coolingIntegratedJ: 3_540_223_191.5133343,
+      passiveFinalW: 8_181.818181815628,
+      passiveIntegratedJ: 697_958_626.6668234,
+      storedEnergyJ: 81_818_181.81815629,
+      energyBalanceJ: 81_818_181.81984302,
+      energyResidualJ: -0.0016867369413375854
+    });
+
+    const SPATIAL_TOLERANCES = Object.freeze({
+      temperatureK: 1e-8,
+      heatRateW: 1e-6,
+      energyJ: 0.05,
+      diffusionW: 1e-8
+    });
+
+    const HEATMAP_SCALE_C = Object.freeze({ minimum: 15, maximum: 35 });
+    const HEATMAP_COLOURS = Object.freeze([
+      { position: 0, rgb: [49, 54, 149] },
+      { position: 0.25, rgb: [69, 117, 180] },
+      { position: 0.5, rgb: [255, 255, 191] },
+      { position: 0.75, rgb: [253, 174, 97] },
+      { position: 1, rgb: [165, 0, 38] }
+    ]);
+
+    function createSpatialField(value) {
+      return Array.from(
+        { length: SPATIAL_MODEL.cellsY },
+        () => new Float64Array(SPATIAL_MODEL.cellsX).fill(value)
+      );
+    }
+
+    function createUniformSpatialWeights() {
+      const weight = 1 / (SPATIAL_MODEL.cellsX * SPATIAL_MODEL.cellsY);
+      return createSpatialField(weight);
+    }
+
+    function createLocalizedServerWeights() {
+      const weights = createSpatialField(0);
+      const rackRows = [5, 15];
+      const rackGroups = [
+        [4, 9],
+        [21, 26]
+      ];
+      for (const [columnStart, columnEnd] of rackGroups) {
+        for (let row = rackRows[0]; row < rackRows[1]; row++) {
+          for (let col = columnStart; col < columnEnd; col++) {
+            weights[row][col] = 1 / 100;
+          }
+        }
+      }
+      return weights;
+    }
+
+    function validateSpatialWeights(weights, name) {
+      if (!Array.isArray(weights) || weights.length !== SPATIAL_MODEL.cellsY) {
+        throw new Error(`${name} must have 20 rows.`);
+      }
+      let sum = 0;
+      for (const row of weights) {
+        if (!(row instanceof Float64Array) || row.length !== SPATIAL_MODEL.cellsX) {
+          throw new Error(`${name} must have 30 columns.`);
+        }
+        for (const weight of row) {
+          if (!Number.isFinite(weight) || weight < 0) {
+            throw new Error(`${name} must contain finite, non-negative weights.`);
+          }
+          sum += weight;
+        }
+      }
+      if (Math.abs(sum - 1) > 1e-12) {
+        throw new Error(`${name} must sum to 1.`);
+      }
+      return weights;
+    }
+
+    function createLocalizedCoolingWeights() {
+      const weights = createSpatialField(0);
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        weights[row][0] = 1 / 40;
+        weights[row][SPATIAL_MODEL.cellsX - 1] = 1 / 40;
+      }
+      return weights;
+    }
+
+    const UNIFORM_SERVER_WEIGHTS = createUniformSpatialWeights();
+    const LOCALIZED_SERVER_WEIGHTS = createLocalizedServerWeights();
+    const UNIFORM_COOLING_WEIGHTS = createUniformSpatialWeights();
+    const LOCALIZED_COOLING_WEIGHTS = createLocalizedCoolingWeights();
+    validateSpatialWeights(UNIFORM_SERVER_WEIGHTS, "Uniform server weights");
+    validateSpatialWeights(LOCALIZED_SERVER_WEIGHTS, "Localized server weights");
+    validateSpatialWeights(UNIFORM_COOLING_WEIGHTS, "Uniform cooling weights");
+    validateSpatialWeights(LOCALIZED_COOLING_WEIGHTS, "Localized cooling weights");
+
+    const spatialState = {
+      running: false,
+      frameId: null,
+      failed: false,
+      time: 0,
+      temperature: createSpatialField(SPATIAL_MODEL.initialTemperature),
+      configuration: SPATIAL_BASELINE,
+      maximumTemperature: SPATIAL_MODEL.initialTemperature,
+      maximumCooling: 0,
+      times: [],
+      meanTemperatures: [],
+      coolingDemands: [],
+      checkpoints: {},
+      integratedItJ: 0,
+      integratedCoolingJ: 0,
+      integratedPassiveJ: 0,
+      verification: null
+    };
+
+    const STEPS_PER_FRAME = 5;
+
+    function currentMode() {
+      return elements.simulationMode.value;
+    }
+
+    const BASELINE_VALIDATION_DETAIL = elements.validationDetail.textContent;
+    let savedSingleZoneControls = null;
+    let savedSpatialControls = SPATIAL_BASELINE;
+    let comparisonHasResults = false;
+    let comparisonResults = null;
+    let comparisonRunning = false;
+
+    function selectedParameters() {
+      const workloadPercent = Number(elements.workload.value);
+      const ambientC = Number(elements.ambient.value);
+      const capacityKw = Number(elements.capacity.value);
+
+      if (!Number.isFinite(workloadPercent) || workloadPercent < 0 || workloadPercent > 100 ||
+          !Number.isFinite(ambientC) || ambientC < 15 || ambientC > 35 ||
+          !Number.isFinite(capacityKw) || capacityKw < 20 || capacityKw > 60) {
+        throw new Error("A selected parameter is outside its allowed range.");
+      }
+
+      return {
+        workload: workloadPercent / 100,
+        ambientTemperature: ambientC + 273.15,
+        coolingCapacity: capacityKw * 1000
+      };
+    }
+
+    function selectedSpatialSettings() {
+      const setpointC = elements.setpoint.valueAsNumber;
+      if (!Number.isFinite(setpointC) || setpointC < 15 || setpointC > 35) {
+        throw new Error("The selected cooling setpoint is outside its allowed range.");
+      }
+      return {
+        ...selectedParameters(),
+        setpointTemperature: setpointC + 273.15
+      };
+    }
+
+    function isSpatialBaseline(configuration) {
+      return Object.entries(SPATIAL_BASELINE).every(([key, value]) => configuration[key] === value);
+    }
+
+    function serverHeat(workload) {
+      return MODEL.idleServerPower +
+        (MODEL.maximumServerPower - MODEL.idleServerPower) * workload;
+    }
+
+    function coolingDemand(temperature, coolingCapacity) {
+      return Math.min(
+        coolingCapacity,
+        MODEL.coolingResponse * Math.max(temperature - MODEL.setpointTemperature, 0)
+      );
+    }
+
+    function netHeatRate(temperature, workload, ambientTemperature, coolingCapacity) {
+      const passiveHeatLoss =
+        MODEL.passiveConductance * (temperature - ambientTemperature);
+      return serverHeat(workload) -
+        coolingDemand(temperature, coolingCapacity) -
+        passiveHeatLoss;
+    }
+
+    function recordCurrentState(parameters) {
+      const cooling = coolingDemand(state.temperature, parameters.coolingCapacity);
+      state.times.push(state.time);
+      state.temperatures.push(state.temperature);
+      state.coolingDemands.push(cooling);
+      state.maximumTemperature = Math.max(state.maximumTemperature, state.temperature);
+      state.maximumCooling = Math.max(state.maximumCooling, cooling);
+    }
+
+    function advanceOneStep(parameters) {
+      const currentCooling = coolingDemand(state.temperature, parameters.coolingCapacity);
+      const rate = netHeatRate(
+        state.temperature,
+        parameters.workload,
+        parameters.ambientTemperature,
+        parameters.coolingCapacity
+      );
+
+      // Forward Euler uses the current-state rate and the fixed 10-second step.
+      state.temperature += MODEL.timeStep * rate / MODEL.thermalCapacity;
+      state.time = Math.min(state.time + MODEL.timeStep, MODEL.duration);
+      state.maximumTemperature = Math.max(state.maximumTemperature, state.temperature);
+      state.maximumCooling = Math.max(state.maximumCooling, currentCooling);
+      recordCurrentState(parameters);
+    }
+
+    function updateControlLabels() {
+      elements.workloadValue.textContent = `${Number(elements.workload.value)}%`;
+      elements.ambientValue.textContent = `${Number(elements.ambient.value).toFixed(1)} °C`;
+      elements.capacityValue.textContent = `${Number(elements.capacity.value).toFixed(1)} kW thermal`;
+      elements.setpointValue.textContent = `${elements.setpoint.valueAsNumber.toFixed(1)} °C`;
+    }
+
+    function updateSingleZoneSettingsStatus() {
+      const applied = state.configuration;
+      const pending = Object.entries(selectedParameters()).some(([key, value]) => applied[key] !== value);
+      elements.singleZoneSettingsStatus.hidden = !pending;
+      elements.singleZoneSettingsStatus.textContent = pending
+        ? `Press Reset to apply edits. This run uses ${Math.round(applied.workload * 100)}% workload, ` +
+          `${applied.coolingCapacity / 1000} kW thermal capacity, and ` +
+          `${(applied.ambientTemperature - 273.15).toFixed(1)} °C ambient.`
+        : "";
+    }
+
+    function updateSpatialSettingsStatus() {
+      const applied = spatialState.configuration;
+      const pending = Object.entries(selectedSpatialSettings()).some(([key, value]) => applied[key] !== value);
+      elements.spatialSettingsStatus.hidden = !pending;
+      elements.spatialSettingsStatus.textContent = pending
+        ? `Press Reset to apply edits. This run uses ${Math.round(applied.workload * 100)}% workload, ` +
+          `${applied.coolingCapacity / 1000} kW thermal capacity, a ` +
+          `${(applied.setpointTemperature - 273.15).toFixed(1)} °C setpoint, and ` +
+          `${(applied.ambientTemperature - 273.15).toFixed(1)} °C ambient.`
+        : "";
+    }
+
+    function updateOutputs(parameters) {
+      const cooling = coolingDemand(state.temperature, parameters.coolingCapacity);
+      const reachedCapacity = state.maximumCooling >= parameters.coolingCapacity - 1e-8;
+
+      elements.time.textContent = `${(state.time / 3600).toFixed(2)} h`;
+      elements.temperature.textContent = `${(state.temperature - 273.15).toFixed(2)} °C`;
+      elements.serverHeat.textContent = `${(serverHeat(parameters.workload) / 1000).toFixed(2)} kW`;
+      elements.cooling.textContent = `${(cooling / 1000).toFixed(2)} kW`;
+      elements.maximumTemperature.textContent =
+        `${(state.maximumTemperature - 273.15).toFixed(2)} °C`;
+      elements.capacityStatus.textContent =
+        `${(parameters.coolingCapacity / 1000).toFixed(2)} kW · ` +
+        (reachedCapacity ? "reached" : "not reached");
+      elements.capacityStatus.className =
+        `metric-value ${reachedCapacity ? "capacity-reached" : "capacity-not-reached"}`;
+    }
+
+    function drawAxes(context, width, height, margin, xMax, yMin, yMax, yLabel) {
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      context.clearRect(0, 0, width, height);
+      context.font = "12px system-ui, sans-serif";
+      context.lineWidth = 1;
+      context.strokeStyle = "#dfe6ee";
+      context.fillStyle = "#536278";
+
+      const yTicks = 5;
+      for (let i = 0; i <= yTicks; i++) {
+        const ratio = i / yTicks;
+        const y = margin.top + ratio * plotHeight;
+        const value = yMax - ratio * (yMax - yMin);
+        context.beginPath();
+        context.moveTo(margin.left, y);
+        context.lineTo(width - margin.right, y);
+        context.stroke();
+        context.textAlign = "right";
+        context.textBaseline = "middle";
+        context.fillText(value.toFixed(1), margin.left - 8, y);
+      }
+
+      const xTicks = plotWidth < 240 ? 4 : 6;
+      for (let i = 0; i <= xTicks; i++) {
+        const ratio = i / xTicks;
+        const x = margin.left + ratio * plotWidth;
+        context.beginPath();
+        context.moveTo(x, margin.top);
+        context.lineTo(x, height - margin.bottom);
+        context.stroke();
+        context.textAlign = "center";
+        context.textBaseline = "top";
+        context.fillText((ratio * xMax).toFixed(0), x, height - margin.bottom + 8);
+      }
+
+      context.strokeStyle = "#8391a5";
+      context.beginPath();
+      context.moveTo(margin.left, margin.top);
+      context.lineTo(margin.left, height - margin.bottom);
+      context.lineTo(width - margin.right, height - margin.bottom);
+      context.stroke();
+
+      context.fillStyle = "#34445c";
+      context.textAlign = "center";
+      context.textBaseline = "bottom";
+      context.fillText("Simulation time (hours)", margin.left + plotWidth / 2, height - 2);
+      context.save();
+      context.translate(14, margin.top + plotHeight / 2);
+      context.rotate(-Math.PI / 2);
+      context.textBaseline = "top";
+      context.fillText(yLabel, 0, 0);
+      context.restore();
+
+      return { plotWidth, plotHeight };
+    }
+
+    function prepareCanvas(canvas) {
+      const ratio = window.devicePixelRatio || 1;
+      const { width, height } = canvas.getBoundingClientRect();
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const context = canvas.getContext("2d");
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { context, width, height };
+    }
+
+    function drawLineChart(canvas, values, yLabel, options = {}) {
+      const { context, width, height } = prepareCanvas(canvas);
+      const margin = { left: 62, right: 18, top: 16, bottom: 42 };
+      const xMax = MODEL.duration / 3600;
+      const minValue = options.minimum ?? Math.min(...values);
+      const maxValue = options.maximum ?? Math.max(...values);
+      const span = Math.max(maxValue - minValue, 1);
+      const yMin = options.fixedMinimum ?? Math.floor((minValue - span * 0.08) * 2) / 2;
+      const yMax = options.fixedMaximum ?? Math.ceil((maxValue + span * 0.08) * 2) / 2;
+      const { plotWidth, plotHeight } =
+        drawAxes(context, width, height, margin, xMax, yMin, yMax, yLabel);
+
+      if (options.capacity !== undefined) {
+        const y = margin.top +
+          ((yMax - options.capacity) / (yMax - yMin)) * plotHeight;
+        context.save();
+        context.strokeStyle = "#bb5a16";
+        context.setLineDash([6, 5]);
+        context.beginPath();
+        context.moveTo(margin.left, y);
+        context.lineTo(width - margin.right, y);
+        context.stroke();
+        context.setLineDash([]);
+        context.fillStyle = "#9c4710";
+        context.textAlign = "right";
+        context.textBaseline = "bottom";
+        context.fillText(`Capacity ${options.capacity.toFixed(1)} kW`, width - margin.right, y - 4);
+        context.restore();
+      }
+
+      if (values.length > 0) {
+        const chartTimes = options.times || state.times;
+        context.save();
+        context.beginPath();
+        for (let i = 0; i < values.length; i++) {
+          const x = margin.left + (chartTimes[i] / MODEL.duration) * plotWidth;
+          const y = margin.top + ((yMax - values[i]) / (yMax - yMin)) * plotHeight;
+          if (i === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        }
+        context.strokeStyle = options.color || "#1769aa";
+        context.lineWidth = 2.5;
+        context.lineJoin = "round";
+        context.stroke();
+        context.restore();
+      }
+    }
+
+    function drawCharts(parameters) {
+      drawLineChart(
+        elements.temperatureChart,
+        state.temperatures.map(value => value - 273.15),
+        "Temperature (°C)",
+        { color: "#1769aa" }
+      );
+
+      const coolingKw = state.coolingDemands.map(value => value / 1000);
+      drawLineChart(
+        elements.coolingChart,
+        coolingKw,
+        "Cooling demand (kW thermal)",
+        {
+          color: "#087f8c",
+          fixedMinimum: 0,
+          fixedMaximum: Math.max(65, Math.ceil(parameters.coolingCapacity / 1000 / 5) * 5 + 5),
+          capacity: parameters.coolingCapacity / 1000
+        }
+      );
+    }
+
+    function spatialCellArea() {
+      return (SPATIAL_MODEL.lengthX / SPATIAL_MODEL.cellsX) *
+        (SPATIAL_MODEL.lengthY / SPATIAL_MODEL.cellsY);
+    }
+
+    function spatialArealCapacity() {
+      return MODEL.thermalCapacity /
+        (SPATIAL_MODEL.lengthX * SPATIAL_MODEL.lengthY);
+    }
+
+    function spatialLaplacian(temperature) {
+      const { cellsX, cellsY, lengthX, lengthY } = SPATIAL_MODEL;
+      const dx = lengthX / cellsX;
+      const dy = lengthY / cellsY;
+      const laplacian = createSpatialField(0);
+
+      for (let row = 0; row < cellsY; row++) {
+        for (let col = 0; col < cellsX - 1; col++) {
+          const difference =
+            (temperature[row][col + 1] - temperature[row][col]) / (dx * dx);
+          laplacian[row][col] += difference;
+          laplacian[row][col + 1] -= difference;
+        }
+      }
+
+      for (let row = 0; row < cellsY - 1; row++) {
+        for (let col = 0; col < cellsX; col++) {
+          const difference =
+            (temperature[row + 1][col] - temperature[row][col]) / (dy * dy);
+          laplacian[row][col] += difference;
+          laplacian[row + 1][col] -= difference;
+        }
+      }
+      return laplacian;
+    }
+
+    function validateSpatialField(temperature) {
+      if (!Array.isArray(temperature) || temperature.length !== SPATIAL_MODEL.cellsY ||
+          temperature.some(row =>
+            !(row instanceof Float64Array) || row.length !== SPATIAL_MODEL.cellsX)) {
+        throw new Error(
+          `Spatial temperature field must have ${SPATIAL_MODEL.cellsY} rows × ` +
+          `${SPATIAL_MODEL.cellsX} columns.`
+        );
+      }
+      for (const row of temperature) {
+        for (const value of row) {
+          if (!Number.isFinite(value)) {
+            throw new Error("Spatial temperature field contains a non-finite value.");
+          }
+        }
+      }
+      return temperature;
+    }
+
+    function validateSpatialConfiguration(configuration) {
+      if (configuration === null || typeof configuration !== "object" || Array.isArray(configuration)) {
+        throw new Error("The spatial solver requires a configuration object.");
+      }
+      for (const property of Object.keys(SPATIAL_BASELINE)) {
+        if (!Object.hasOwn(configuration, property)) {
+          throw new Error(`The spatial configuration is missing ${property}.`);
+        }
+      }
+      const { workload, coolingCapacity, setpointTemperature, ambientTemperature,
+        serverDistribution, coolingDistribution } = configuration;
+      if (!Number.isFinite(workload) || workload < 0 || workload > 1) {
+        throw new Error("Spatial workload must be a finite number from 0 to 1.");
+      }
+      if (!Number.isFinite(coolingCapacity) || coolingCapacity < 20_000 || coolingCapacity > 60_000) {
+        throw new Error("Spatial cooling capacity must be finite and between 20 and 60 kW (20,000–60,000 W).");
+      }
+      if (!Number.isFinite(setpointTemperature) || setpointTemperature < 288.15 || setpointTemperature > 308.15) {
+        throw new Error("Spatial cooling setpoint must be finite and between 15 and 35 °C (288.15–308.15 K).");
+      }
+      if (!Number.isFinite(ambientTemperature) || ambientTemperature < 288.15 || ambientTemperature > 308.15) {
+        throw new Error("Spatial ambient temperature must be finite and between 15 and 35 °C (288.15–308.15 K).");
+      }
+      if (serverDistribution !== "uniform" && serverDistribution !== "localized") {
+        throw new Error('Spatial server distribution must be "uniform" or "localized".');
+      }
+      if (coolingDistribution !== "uniform" && coolingDistribution !== "localized") {
+        throw new Error('Spatial cooling distribution must be "uniform" or "localized".');
+      }
+      return { workload, coolingCapacity, setpointTemperature, ambientTemperature,
+        serverDistribution, coolingDistribution };
+    }
+
+    function getServerHeatWeights(distribution) {
+      return distribution === "localized"
+        ? LOCALIZED_SERVER_WEIGHTS
+        : UNIFORM_SERVER_WEIGHTS;
+    }
+
+    function getCoolingDistributionWeights(distribution) {
+      return distribution === "localized"
+        ? LOCALIZED_COOLING_WEIGHTS
+        : UNIFORM_COOLING_WEIGHTS;
+    }
+
+    function spatialRates(temperature, configuration) {
+      const { workload, coolingCapacity, setpointTemperature, ambientTemperature,
+        serverDistribution, coolingDistribution } = validateSpatialConfiguration(configuration);
+      validateSpatialField(temperature);
+      const cellCount = SPATIAL_MODEL.cellsX * SPATIAL_MODEL.cellsY;
+      const cellArea = spatialCellArea();
+      const area = SPATIAL_MODEL.lengthX * SPATIAL_MODEL.lengthY;
+      const coolingWeights = validateSpatialWeights(
+        getCoolingDistributionWeights(coolingDistribution),
+        "Cooling weights"
+      );
+      const serverWeights = validateSpatialWeights(
+        getServerHeatWeights(serverDistribution),
+        "Server heat weights"
+      );
+      const netDensity = createSpatialField(0);
+      const laplacian = spatialLaplacian(temperature);
+      const arealCapacity = spatialArealCapacity();
+      const conductivityAreal = SPATIAL_MODEL.diffusivity * arealCapacity;
+      const itPower = serverHeat(workload);
+      let totalCoolingRequest = 0;
+      let meanTemperature = 0;
+      let maximumTemperature = -Infinity;
+      let minimumTemperature = Infinity;
+
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          const localRequest = MODEL.coolingResponse * coolingWeights[row][col] *
+            Math.max(temperature[row][col] - setpointTemperature, 0);
+          totalCoolingRequest += localRequest;
+          meanTemperature += temperature[row][col];
+          maximumTemperature = Math.max(maximumTemperature, temperature[row][col]);
+          minimumTemperature = Math.min(minimumTemperature, temperature[row][col]);
+        }
+      }
+      meanTemperature /= cellCount;
+      if (!Number.isFinite(totalCoolingRequest) || !Number.isFinite(meanTemperature)) {
+        throw new Error("Spatial cooling request or mean temperature is non-finite.");
+      }
+      const capacityFactor = totalCoolingRequest === 0
+        ? 1
+        : Math.min(1, coolingCapacity / totalCoolingRequest);
+      let totalItHeat = 0;
+      let totalCooling = 0;
+      let totalPassive = 0;
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          const sourceDensity = itPower * serverWeights[row][col] / cellArea;
+          const coolingRequest = MODEL.coolingResponse * coolingWeights[row][col] *
+            Math.max(temperature[row][col] - setpointTemperature, 0);
+          const coolingDensity =
+            capacityFactor * coolingRequest / cellArea;
+          const coolingDelivered = coolingDensity * cellArea;
+          const passiveDensity =
+            (MODEL.passiveConductance / area) *
+            (temperature[row][col] - ambientTemperature);
+          const diffusionDensity = conductivityAreal * laplacian[row][col];
+          netDensity[row][col] = sourceDensity + diffusionDensity -
+            coolingDensity - passiveDensity;
+          if (!Number.isFinite(netDensity[row][col])) {
+            throw new Error("Spatial heat balance produced a non-finite rate.");
+          }
+          totalItHeat += sourceDensity * cellArea;
+          totalCooling += coolingDelivered;
+          totalPassive += passiveDensity * cellArea;
+        }
+      }
+      if (!Number.isFinite(totalItHeat) || !Number.isFinite(totalCooling) || !Number.isFinite(totalPassive)) {
+        throw new Error("Spatial heat-rate totals are non-finite.");
+      }
+      if (Math.abs(totalItHeat - itPower) > 1e-6) {
+        throw new Error("Spatial server heat weights did not conserve total IT heat.");
+      }
+      if (totalCooling > coolingCapacity + SPATIAL_TOLERANCES.heatRateW) {
+        throw new Error("Spatial cooling delivery exceeded the global capacity.");
+      }
+      return {
+        netDensity,
+        meanTemperature,
+        maximumTemperature,
+        minimumTemperature,
+        itHeatW: totalItHeat,
+        coolingRequestW: totalCoolingRequest,
+        coolingW: totalCooling,
+        passiveW: totalPassive,
+        capacityFactor
+      };
+    }
+
+    function spatialTimestepLimit(coolingDistribution) {
+      const dx = SPATIAL_MODEL.lengthX / SPATIAL_MODEL.cellsX;
+      const dy = SPATIAL_MODEL.lengthY / SPATIAL_MODEL.cellsY;
+      const cellArea = spatialCellArea();
+      const arealCapacity = spatialArealCapacity();
+      const coolingWeights = validateSpatialWeights(
+        getCoolingDistributionWeights(coolingDistribution),
+        "Cooling weights"
+      );
+      let maximumCoolingWeight = 0;
+      for (const row of coolingWeights) {
+        for (const weight of row) {
+          maximumCoolingWeight = Math.max(maximumCoolingWeight, weight);
+        }
+      }
+      const localSinkSlope =
+        (MODEL.passiveConductance /
+          (SPATIAL_MODEL.lengthX * SPATIAL_MODEL.lengthY) +
+          MODEL.coolingResponse * maximumCoolingWeight / cellArea) /
+        arealCapacity;
+      const rate = 2 * SPATIAL_MODEL.diffusivity *
+        (1 / (dx * dx) + 1 / (dy * dy)) + localSinkSlope;
+      // This remains an uncapped local-sink restriction, not an unconditional
+      // stability proof for the globally capacity-limited cooling regime.
+      return 1 / rate;
+    }
+
+    function advanceSpatialField(temperature, configuration) {
+      const rates = spatialRates(temperature, configuration);
+      const dtOverCapacity = SPATIAL_MODEL.timeStep / spatialArealCapacity();
+      const next = createSpatialField(0);
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          next[row][col] =
+            temperature[row][col] + dtOverCapacity * rates.netDensity[row][col];
+        }
+      }
+      validateSpatialField(next);
+      return { next, rates };
+    }
+
+    function verifySpatialOperatorAndInitialStep(configuration) {
+      const initial = createSpatialField(SPATIAL_MODEL.initialTemperature);
+      const initialDiffusion = spatialLaplacian(initial);
+      const initialLaplacianMaximum = Math.max(
+        ...initialDiffusion.flatMap(row => Array.from(row, Math.abs))
+      );
+      const oneStep = advanceSpatialField(initial, configuration).next;
+
+      const testField = createSpatialField(0);
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          testField[row][col] =
+            300 + 0.1 * row + 0.03 * col + (row === 7 && col === 11 ? 2 : 0);
+        }
+      }
+      const arbitraryLaplacian = spatialLaplacian(testField);
+      let netDiffusionW = 0;
+      for (const row of arbitraryLaplacian) {
+        for (const value of row) {
+          netDiffusionW += SPATIAL_MODEL.diffusivity *
+            spatialArealCapacity() * value * spatialCellArea();
+        }
+      }
+      const timestepLimit = spatialTimestepLimit(configuration.coolingDistribution);
+      const checks = {
+        dimensions: initial.length === 20 && initial.every(row => row.length === 30),
+        initialFinite: validateSpatialField(initial) === initial,
+        serverWeightsNormalized: Math.abs(
+          sumSpatialWeights(getServerHeatWeights(configuration.serverDistribution)) - 1
+        ) <= 1e-12,
+        coolingWeightsNormalized: Math.abs(
+          sumSpatialWeights(getCoolingDistributionWeights(configuration.coolingDistribution)) - 1
+        ) <= 1e-12,
+        zeroInitialDiffusion: initialLaplacianMaximum === 0,
+        insulatedDiffusionConservation:
+          Math.abs(netDiffusionW) <= SPATIAL_TOLERANCES.diffusionW,
+        timestepWithinUncappedLimit: SPATIAL_MODEL.timeStep <= timestepLimit
+      };
+      const verification = { checks, initialLaplacianMaximum, netDiffusionW, timestepLimit };
+      if (isSpatialBaseline(configuration)) {
+        const fieldError = (field, step) => Math.max(...field.flatMap(row =>
+          Array.from(row, value =>
+            Math.abs(value - SPATIAL_NOTEBOOK_REFERENCE.checkpoints[step]))
+        ));
+        verification.initialFieldErrorK = fieldError(initial, 0);
+        verification.oneStepErrorK = fieldError(oneStep, 1);
+        checks.initialFieldMatchesNotebook =
+          verification.initialFieldErrorK <= SPATIAL_TOLERANCES.temperatureK;
+        checks.oneStepMatchesNotebook = verification.oneStepErrorK <= SPATIAL_TOLERANCES.temperatureK;
+        checks.timestepWithinUncappedLimit &&=
+          SPATIAL_MODEL.timeStep <= SPATIAL_NOTEBOOK_REFERENCE.timestepLimit;
+      }
+      return verification;
+    }
+
+    function resetSpatialSimulation(settings = spatialState.configuration) {
+      const configuration = Object.freeze({
+        ...settings,
+        serverDistribution: elements.serverDistribution.value,
+        coolingDistribution: elements.coolingDistribution.value
+      });
+      const verification = verifySpatialOperatorAndInitialStep(configuration);
+      const temperature = createSpatialField(SPATIAL_MODEL.initialTemperature);
+      const initialRates = spatialRates(temperature, configuration);
+      if (spatialState.frameId !== null) {
+        window.cancelAnimationFrame(spatialState.frameId);
+        spatialState.frameId = null;
+      }
+      spatialState.running = false;
+      spatialState.failed = false;
+      spatialState.time = 0;
+      spatialState.configuration = configuration;
+      spatialState.temperature = temperature;
+      spatialState.maximumTemperature = SPATIAL_MODEL.initialTemperature;
+      spatialState.maximumCooling = 0;
+      spatialState.times = [];
+      spatialState.meanTemperatures = [];
+      spatialState.coolingDemands = [];
+      spatialState.checkpoints = {};
+      spatialState.integratedItJ = 0;
+      spatialState.integratedCoolingJ = 0;
+      spatialState.integratedPassiveJ = 0;
+      spatialState.verification = verification;
+      elements.compareHeatDistributionsButton.disabled = false;
+      recordSpatialCurrentState(initialRates);
+      updateControlLabels();
+      updateSpatialSettingsStatus();
+      updateSpatialOutputs();
+      drawSpatialCharts();
+      drawSpatialHeatmap();
+      elements.validation.classList.add("pending");
+      const baseline = isSpatialBaseline(configuration);
+      elements.validation.querySelector("h3").textContent =
+        baseline ? "Notebook spatial baseline comparison" : "Spatial numerical validation";
+      elements.validation.querySelector("h3").style.color = "";
+      elements.validationResult.textContent =
+        baseline
+          ? "Initial field and one-timestep checks are ready. Full notebook comparison appears after completion."
+          : "Finite-field, IT heat, cooling capacity, and energy checks appear after completion.";
+      elements.validationDetail.textContent =
+        baseline
+          ? `Uniform source and cooling on a ${SPATIAL_MODEL.cellsX} × ${SPATIAL_MODEL.cellsY} grid over 24 h. ` +
+            `Tolerances are ${SPATIAL_TOLERANCES.temperatureK} K for fields, ` +
+            `${SPATIAL_TOLERANCES.heatRateW} W for heat rates, and ${SPATIAL_TOLERANCES.energyJ} J for energy.`
+          : `The ${SPATIAL_MODEL.timeStep} s timestep is checked against the ` +
+            `${spatialState.verification.timestepLimit.toFixed(2)} s uncapped local-sink limit.`;
+      setSpatialRunning(false);
+    }
+
+    function recordSpatialCurrentState(rates) {
+      const meanC = rates.meanTemperature - 273.15;
+      spatialState.times.push(spatialState.time);
+      spatialState.meanTemperatures.push(meanC + 273.15);
+      spatialState.coolingDemands.push(rates.coolingW);
+      spatialState.maximumTemperature = Math.max(
+        spatialState.maximumTemperature, rates.maximumTemperature
+      );
+      spatialState.maximumCooling = Math.max(spatialState.maximumCooling, rates.coolingW);
+      const hour = spatialState.time / 3600;
+      if ([0, 6, 12, 24].includes(hour)) {
+        spatialState.checkpoints[hour] = {
+          meanK: rates.meanTemperature,
+          maximumK: rates.maximumTemperature,
+          minimumK: rates.minimumTemperature,
+          field: copySpatialField(spatialState.temperature)
+        };
+      }
+    }
+
+    function findHotspotLocations(temperature) {
+      validateSpatialField(temperature);
+      let maximum = -Infinity;
+      for (const row of temperature) {
+        for (const value of row) maximum = Math.max(maximum, value);
+      }
+      const locations = [];
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          if (maximum - temperature[row][col] <= 1e-9) {
+            locations.push([col, row]);
+          }
+        }
+      }
+      return { maximum, locations };
+    }
+
+    function formatHotspotLocations(locations) {
+      const maximumDisplayed = 4;
+      const coordinates = locations
+        .slice(0, maximumDisplayed)
+        .map(([x, y]) => `(${x},${y})`)
+        .join(", ");
+      const suffix = locations.length > maximumDisplayed
+        ? ", …"
+        : "";
+      return `${locations.length} ${locations.length === 1 ? "cell" : "cells"} · ${coordinates}${suffix}`;
+    }
+
+    function coolingCapacityUtilization(deliveredW, capacityW) {
+      if (!Number.isFinite(deliveredW) || !Number.isFinite(capacityW) ||
+          capacityW <= 0) {
+        return 0;
+      }
+      return Math.max(0, deliveredW / capacityW * 100);
+    }
+
+    function updateSpatialProgress() {
+      const rawPercentage = Number.isFinite(spatialState.time)
+        ? spatialState.time / 86400 * 100
+        : 0;
+      const percentage = Math.max(0, Math.min(100, rawPercentage));
+      const percentageText = `${percentage.toFixed(percentage === 100 ? 0 : 1)}%`;
+      const elapsedHours = (spatialState.time / 3600).toFixed(2);
+
+      elements.spatialProgressText.textContent =
+        `${elapsedHours} h · ${percentageText}`;
+      elements.spatialProgressFill.style.width = `${percentage}%`;
+      elements.spatialProgressBar.setAttribute("aria-valuenow", percentage.toFixed(1));
+      elements.spatialProgressBar.setAttribute(
+        "aria-valuetext",
+        `${percentageText}, ${elapsedHours} of 24 simulated hours elapsed`
+      );
+    }
+
+    function sumSpatialWeights(weights) {
+      let sum = 0;
+      for (const row of weights) {
+        for (const weight of row) sum += weight;
+      }
+      return sum;
+    }
+
+    function copySpatialField(field) {
+      return field.map(row => row.slice());
+    }
+
+    function joulesToKWh(joules) {
+      return joules / 3_600_000;
+    }
+
+    function comparisonTemperatureColour(temperatureC, minimumC, maximumC) {
+      const span = Math.max(maximumC - minimumC, 1e-9);
+      const fraction = Math.max(0, Math.min(1, (temperatureC - minimumC) / span));
+      let lower = HEATMAP_COLOURS[0];
+      let upper = HEATMAP_COLOURS[HEATMAP_COLOURS.length - 1];
+      for (let i = 1; i < HEATMAP_COLOURS.length; i++) {
+        if (fraction <= HEATMAP_COLOURS[i].position) {
+          lower = HEATMAP_COLOURS[i - 1];
+          upper = HEATMAP_COLOURS[i];
+          break;
+        }
+      }
+      const localFraction = (fraction - lower.position) /
+        (upper.position - lower.position);
+      const rgb = lower.rgb.map((channel, index) =>
+        Math.round(channel + localFraction * (upper.rgb[index] - channel))
+      );
+      return `rgb(${rgb.join(',')})`;
+    }
+
+    function drawComparisonHeatmap(canvas, field, scenario, minimumC, maximumC) {
+      const { context, width, height } = prepareCanvas(canvas);
+      context.clearRect(0, 0, width, height);
+
+      const margin = { left: 46, right: 12, top: 12, bottom: 38 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const cellWidth = plotWidth / SPATIAL_MODEL.cellsX;
+      const cellHeight = plotHeight / SPATIAL_MODEL.cellsY;
+      const plotBottom = margin.top + plotHeight;
+
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          const temperatureC = field[row][col] - 273.15;
+          const left = margin.left + col * cellWidth;
+          const top = plotBottom - (row + 1) * cellHeight;
+          context.fillStyle = comparisonTemperatureColour(temperatureC, minimumC, maximumC);
+          context.fillRect(left - 0.15, top - 0.15, cellWidth + 0.3, cellHeight + 0.3);
+        }
+      }
+
+      if (scenario.serverDistribution === 'localized') {
+        context.save();
+        context.strokeStyle = 'rgba(20, 34, 55, 0.92)';
+        context.lineWidth = 1.5;
+        context.setLineDash([4, 3]);
+        for (const [columnStart, columnEnd] of [[4, 9], [21, 26]]) {
+          const rackLeft = margin.left + columnStart * cellWidth;
+          const rackRight = margin.left + columnEnd * cellWidth;
+          const rackBottom = plotBottom - 5 * cellHeight;
+          const rackTop = plotBottom - 15 * cellHeight;
+          context.strokeRect(rackLeft, rackTop, rackRight - rackLeft, rackBottom - rackTop);
+        }
+        context.restore();
+      }
+
+      if (scenario.coolingDistribution === 'localized') {
+        context.save();
+        context.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        context.fillStyle = 'rgba(0, 127, 140, 0.18)';
+        context.lineWidth = 2;
+        for (const column of [0, SPATIAL_MODEL.cellsX - 1]) {
+          const columnLeft = margin.left + column * cellWidth;
+          context.fillRect(columnLeft, margin.top, cellWidth, plotHeight);
+          context.strokeRect(columnLeft, margin.top, cellWidth, plotHeight);
+        }
+        context.restore();
+      }
+
+      context.font = '11px system-ui, sans-serif';
+      context.strokeStyle = '#526176';
+      context.fillStyle = '#34445c';
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(margin.left, margin.top);
+      context.lineTo(margin.left, plotBottom);
+      context.lineTo(margin.left + plotWidth, plotBottom);
+      context.stroke();
+
+      for (let x = 0; x <= SPATIAL_MODEL.lengthX; x += 10) {
+        const px = margin.left + (x / SPATIAL_MODEL.lengthX) * plotWidth;
+        context.beginPath();
+        context.moveTo(px, plotBottom);
+        context.lineTo(px, plotBottom + 3);
+        context.stroke();
+        context.textAlign = 'center';
+        context.textBaseline = 'top';
+        context.fillText(String(x), px, plotBottom + 5);
+      }
+      for (let y = 0; y <= SPATIAL_MODEL.lengthY; y += 10) {
+        const py = plotBottom - (y / SPATIAL_MODEL.lengthY) * plotHeight;
+        context.beginPath();
+        context.moveTo(margin.left - 3, py);
+        context.lineTo(margin.left, py);
+        context.stroke();
+        context.textAlign = 'right';
+        context.textBaseline = 'middle';
+        context.fillText(String(y), margin.left - 5, py);
+      }
+      context.textAlign = 'center';
+      context.textBaseline = 'bottom';
+      context.fillText('x (m)', margin.left + plotWidth / 2, height - 1);
+      context.save();
+      context.translate(11, margin.top + plotHeight / 2);
+      context.rotate(-Math.PI / 2);
+      context.textAlign = 'center';
+      context.textBaseline = 'top';
+      context.fillText('y (m)', 0, 0);
+      context.restore();
+
+      canvas.setAttribute(
+        'aria-label',
+        `${scenario.label}: ${SPATIAL_MODEL.cellsX} by ${SPATIAL_MODEL.cellsY} final temperature field, ` +
+        `shared scale ${minimumC.toFixed(2)} to ${maximumC.toFixed(2)} degrees Celsius.`
+      );
+    }
+
+    function runFourScenario(configuration, label) {
+      const { serverDistribution, coolingDistribution, workload, coolingCapacity } = configuration;
+      let field = createSpatialField(SPATIAL_MODEL.initialTemperature);
+      let integratedItJ = 0;
+      let integratedCoolingJ = 0;
+      let integratedPassiveJ = 0;
+      let peakCoolingW = 0;
+
+      for (let step = 0; step < 8640; step++) {
+        const result = advanceSpatialField(field, configuration);
+        field = result.next;
+        integratedItJ += result.rates.itHeatW * SPATIAL_MODEL.timeStep;
+        integratedCoolingJ += result.rates.coolingW * SPATIAL_MODEL.timeStep;
+        integratedPassiveJ += result.rates.passiveW * SPATIAL_MODEL.timeStep;
+        peakCoolingW = Math.max(peakCoolingW, result.rates.coolingW);
+      }
+
+      const rates = spatialRates(field, configuration);
+      peakCoolingW = Math.max(peakCoolingW, rates.coolingW);
+      const hotspot = findHotspotLocations(field);
+      const meanC = rates.meanTemperature - 273.15;
+      const maxC = rates.maximumTemperature - 273.15;
+      const minC = rates.minimumTemperature - 273.15;
+      const storedEnergyJ = MODEL.thermalCapacity *
+        (rates.meanTemperature - SPATIAL_MODEL.initialTemperature);
+      const residualJ = storedEnergyJ - integratedItJ +
+        integratedCoolingJ + integratedPassiveJ;
+
+      const serverWeights = getServerHeatWeights(serverDistribution);
+      const coolingWeights = getCoolingDistributionWeights(coolingDistribution);
+      const serverWeightSum = sumSpatialWeights(serverWeights);
+      const coolingWeightSum = sumSpatialWeights(coolingWeights);
+      const itConserved = Math.abs(rates.itHeatW - serverHeat(workload)) <= 1e-6;
+      const finite = field.every(row =>
+        Array.from(row).every(Number.isFinite)
+      );
+      const capacityOk = peakCoolingW <= coolingCapacity +
+        SPATIAL_TOLERANCES.heatRateW;
+      const residualOk = Math.abs(residualJ) <= SPATIAL_TOLERANCES.energyJ;
+      const completed = 8640 && 8640 * SPATIAL_MODEL.timeStep === 86400;
+
+      let status = 'PASS';
+      if (!finite || !capacityOk || !itConserved ||
+          !completed || !residualOk ||
+          Math.abs(serverWeightSum - 1) > 1e-12 ||
+          Math.abs(coolingWeightSum - 1) > 1e-12) {
+        status = 'FAIL';
+      } else if (serverDistribution === 'localized' || coolingDistribution === 'localized') {
+        status = 'WARNING — localized model result';
+      }
+
+      return {
+        label,
+        serverDistribution,
+        coolingDistribution,
+        field: copySpatialField(field),
+        meanC,
+        maxC,
+        minC,
+        rangeC: maxC - minC,
+        hotspotLocations: hotspot.locations,
+        peakCoolingW,
+        peakUtilization: peakCoolingW / coolingCapacity * 100,
+        finalCoolingW: rates.coolingW,
+        integratedItKWh: joulesToKWh(integratedItJ),
+        integratedCoolingKWh: joulesToKWh(integratedCoolingJ),
+        integratedPassiveKWh: joulesToKWh(integratedPassiveJ),
+        storedEnergyKWh: joulesToKWh(storedEnergyJ),
+        residualJ,
+        completedSteps: 8640,
+        elapsedTimeS: 86400,
+        finite,
+        capacityOk,
+        itConserved,
+        residualOk,
+        serverWeightSum,
+        coolingWeightSum,
+        status
+      };
+    }
+
+    function setFourScenarioTableRow(result) {
+      const prefix = result.label.charAt(0);
+      document.getElementById(`comparison${prefix}Mean`).textContent = `${result.meanC.toFixed(2)} °C`;
+      document.getElementById(`comparison${prefix}Max`).textContent = `${result.maxC.toFixed(2)} °C`;
+      document.getElementById(`comparison${prefix}Min`).textContent = `${result.minC.toFixed(2)} °C`;
+      document.getElementById(`comparison${prefix}Range`).textContent = `${result.rangeC.toFixed(2)} °C`;
+      document.getElementById(`comparison${prefix}Hotspots`).textContent = formatHotspotLocations(result.hotspotLocations);
+      document.getElementById(`comparison${prefix}PeakCooling`).textContent = `${(result.peakCoolingW / 1000).toFixed(2)} kW`;
+      document.getElementById(`comparison${prefix}PeakUtilization`).textContent = `${result.peakUtilization.toFixed(2)}%`;
+      document.getElementById(`comparison${prefix}FinalCooling`).textContent = `${(result.finalCoolingW / 1000).toFixed(2)} kW`;
+      document.getElementById(`comparison${prefix}IT`).textContent = `${result.integratedItKWh.toFixed(3)} kWh`;
+      document.getElementById(`comparison${prefix}Cooling`).textContent = `${result.integratedCoolingKWh.toFixed(3)} kWh`;
+      document.getElementById(`comparison${prefix}Passive`).textContent = `${result.integratedPassiveKWh.toFixed(3)} kWh`;
+      document.getElementById(`comparison${prefix}Stored`).textContent = `${result.storedEnergyKWh.toFixed(3)} kWh`;
+      document.getElementById(`comparison${prefix}Residual`).textContent = `${result.residualJ.toExponential(3)} J`;
+      document.getElementById(`comparison${prefix}Status`).textContent =
+        `${result.status} · ${result.completedSteps} steps / ${result.elapsedTimeS} s`;
+    }
+
+    function drawFourScenarioHeatmaps(results) {
+      let minimumC = Infinity;
+      let maximumC = -Infinity;
+      for (const result of results) {
+        for (const row of result.field) {
+          for (const temperatureK of row) {
+            const temperatureC = temperatureK - 273.15;
+            minimumC = Math.min(minimumC, temperatureC);
+            maximumC = Math.max(maximumC, temperatureC);
+          }
+        }
+      }
+      elements.comparisonScaleText.textContent =
+        `Shared temperature scale: ${minimumC.toFixed(2)} °C to ${maximumC.toFixed(2)} °C`;
+
+      const canvases = [
+        elements.comparisonHeatmapA,
+        elements.comparisonHeatmapB,
+        elements.comparisonHeatmapC,
+        elements.comparisonHeatmapD
+      ];
+      results.forEach((result, index) => {
+        drawComparisonHeatmap(canvases[index], result.field, result, minimumC, maximumC);
+      });
+    }
+
+    function redrawComparisonHeatmaps() {
+      if (comparisonResults && !elements.heatDistributionComparison.hidden) {
+        drawFourScenarioHeatmaps(comparisonResults);
+      }
+    }
+
+    async function compareHeatDistributions() {
+      if (currentMode() !== 'spatial' || comparisonRunning || spatialState.failed) return;
+      comparisonRunning = true;
+
+      const lockedControls = [
+        elements.simulationMode, elements.serverDistribution, elements.coolingDistribution,
+        elements.workload, elements.ambient, elements.capacity, elements.setpoint,
+        elements.start, elements.pause, elements.reset, elements.compareHeatDistributionsButton
+      ].map(control => [control, control.disabled]);
+      const snapshot = {
+        running: spatialState.running,
+        frameId: spatialState.frameId,
+        time: spatialState.time,
+        temperature: copySpatialField(spatialState.temperature),
+        configuration: spatialState.configuration,
+        maximumTemperature: spatialState.maximumTemperature,
+        maximumCooling: spatialState.maximumCooling,
+        times: spatialState.times.slice(),
+        meanTemperatures: spatialState.meanTemperatures.slice(),
+        coolingDemands: spatialState.coolingDemands.slice(),
+        checkpoints: Object.fromEntries(
+          Object.entries(spatialState.checkpoints).map(([hour, checkpoint]) => [
+            hour,
+            {
+              ...checkpoint,
+              field: checkpoint.field
+                ? copySpatialField(checkpoint.field)
+                : undefined
+            }
+          ])
+        ),
+        integratedItJ: spatialState.integratedItJ,
+        integratedCoolingJ: spatialState.integratedCoolingJ,
+        integratedPassiveJ: spatialState.integratedPassiveJ,
+        verification: spatialState.verification,
+        serverDistributionValue: elements.serverDistribution.value,
+        coolingDistributionValue: elements.coolingDistribution.value,
+        runStatus: elements.runStatus.textContent
+      };
+
+      try {
+        if (snapshot.frameId !== null) {
+          window.cancelAnimationFrame(snapshot.frameId);
+        }
+        spatialState.running = false;
+        spatialState.frameId = null;
+
+        for (const [control] of lockedControls) control.disabled = true;
+        elements.compareHeatDistributionsButton.textContent = 'Running comparison…';
+        elements.heatDistributionComparison.hidden = false;
+
+        const scenarios = [
+          { label: 'A', serverDistribution: 'uniform', coolingDistribution: 'uniform' },
+          { label: 'B', serverDistribution: 'localized', coolingDistribution: 'uniform' },
+          { label: 'C', serverDistribution: 'uniform', coolingDistribution: 'localized' },
+          { label: 'D', serverDistribution: 'localized', coolingDistribution: 'localized' }
+        ];
+        const results = [];
+
+        for (let index = 0; index < scenarios.length; index++) {
+          const scenario = scenarios[index];
+          elements.comparisonStatus.textContent =
+            `Running scenario ${scenario.label} (${index + 1} of 4) — 8,640 steps…`;
+          await new Promise(resolve => window.requestAnimationFrame(resolve));
+          const configuration = Object.freeze({
+            ...SPATIAL_BASELINE,
+            serverDistribution: scenario.serverDistribution,
+            coolingDistribution: scenario.coolingDistribution
+          });
+          results.push(runFourScenario(configuration, scenario.label));
+        }
+
+        results.forEach(setFourScenarioTableRow);
+        drawFourScenarioHeatmaps(results);
+        comparisonResults = results;
+
+        const uniformUniform = results.find(result => result.label === 'A');
+        const uniformBaselineValid = uniformUniform.status !== 'FAIL' &&
+          Math.abs(uniformUniform.meanC -
+            (SPATIAL_NOTEBOOK_REFERENCE.checkpoints[24] - 273.15)) <=
+            SPATIAL_TOLERANCES.temperatureK;
+        const anyFailure = results.some(result => result.status === 'FAIL');
+        elements.comparisonStatus.textContent = anyFailure
+          ? 'Comparison completed with one or more FAIL results. Review the table and scenario fields.'
+          : uniformBaselineValid
+            ? 'Comparison complete. Uniform/uniform passed the notebook baseline; localized scenarios are marked as illustrative model warnings.'
+            : 'Comparison complete, but uniform/uniform did not pass the notebook baseline check.';
+      } catch (error) {
+        elements.comparisonStatus.textContent =
+          `Comparison failed: ${error instanceof Error ? error.message : String(error)}`;
+      } finally {
+        spatialState.running = false;
+        spatialState.frameId = null;
+        spatialState.time = snapshot.time;
+        spatialState.temperature = copySpatialField(snapshot.temperature);
+        spatialState.configuration = snapshot.configuration;
+        spatialState.maximumTemperature = snapshot.maximumTemperature;
+        spatialState.maximumCooling = snapshot.maximumCooling;
+        spatialState.times = snapshot.times.slice();
+        spatialState.meanTemperatures = snapshot.meanTemperatures.slice();
+        spatialState.coolingDemands = snapshot.coolingDemands.slice();
+        spatialState.checkpoints = snapshot.checkpoints;
+        spatialState.integratedItJ = snapshot.integratedItJ;
+        spatialState.integratedCoolingJ = snapshot.integratedCoolingJ;
+        spatialState.integratedPassiveJ = snapshot.integratedPassiveJ;
+        spatialState.verification = snapshot.verification;
+        elements.serverDistribution.value = snapshot.serverDistributionValue;
+        elements.coolingDistribution.value = snapshot.coolingDistributionValue;
+
+        for (const [control, disabled] of lockedControls) control.disabled = disabled;
+        elements.compareHeatDistributionsButton.textContent = 'Compare Heat Distributions';
+        comparisonHasResults = true;
+        comparisonRunning = false;
+
+        if (snapshot.running) {
+          spatialState.running = true;
+          spatialState.frameId = window.requestAnimationFrame(spatialAnimationFrame);
+        }
+        elements.runStatus.textContent = snapshot.runStatus;
+        updateModePresentation();
+        updateSpatialOutputs();
+        drawSpatialCharts();
+        drawSpatialHeatmap();
+      }
+    }
+
+    function updateSpatialOutputs() {
+      const configuration = spatialState.configuration;
+      const rates = spatialRates(spatialState.temperature, configuration);
+      const reachedCapacity = spatialState.maximumCooling >=
+        configuration.coolingCapacity - 1e-8;
+      elements.time.textContent = `${(spatialState.time / 3600).toFixed(2)} h`;
+      updateSpatialProgress();
+      elements.temperature.textContent = `${(rates.meanTemperature - 273.15).toFixed(2)} °C`;
+      elements.spatialHeatmapStats.textContent =
+        `Simulation time ${(spatialState.time / 3600).toFixed(2)} h · ` +
+        `Mean ${(rates.meanTemperature - 273.15).toFixed(2)} °C · ` +
+        `Maximum ${(rates.maximumTemperature - 273.15).toFixed(2)} °C · ` +
+        `Minimum ${(rates.minimumTemperature - 273.15).toFixed(2)} °C`;
+      elements.serverHeat.textContent =
+        `${(rates.itHeatW / 1000).toFixed(2)} kW`;
+      elements.cooling.textContent = `${(rates.coolingW / 1000).toFixed(2)} kW`;
+      elements.maximumTemperature.textContent =
+        `${(spatialState.maximumTemperature - 273.15).toFixed(2)} °C`;
+      elements.temperatureRange.textContent =
+        `${((rates.maximumTemperature - rates.minimumTemperature)).toFixed(2)} °C`;
+      const hotspot = findHotspotLocations(spatialState.temperature);
+      elements.hotspot.textContent = formatHotspotLocations(hotspot.locations);
+      const utilization = coolingCapacityUtilization(
+        rates.coolingW,
+        configuration.coolingCapacity
+      );
+      elements.capacityUtilization.textContent = `${utilization.toFixed(2)}%`;
+      elements.capacityStatus.textContent =
+        `${(configuration.coolingCapacity / 1000).toFixed(2)} kW · ` +
+        (reachedCapacity ? "reached" : "not reached");
+      elements.capacityStatus.className =
+        `metric-value ${reachedCapacity ? "capacity-reached" : "capacity-not-reached"}`;
+    }
+
+    function drawSpatialCharts() {
+      drawLineChart(
+        elements.temperatureChart,
+        spatialState.meanTemperatures.map(value => value - 273.15),
+        "Mean temperature (°C)",
+        { color: "#1769aa", times: spatialState.times }
+      );
+      drawLineChart(
+        elements.coolingChart,
+        spatialState.coolingDemands.map(value => value / 1000),
+        "Cooling demand (kW thermal)",
+        {
+          color: "#087f8c",
+          fixedMinimum: 0,
+          fixedMaximum: 65,
+          capacity: spatialState.configuration.coolingCapacity / 1000,
+          times: spatialState.times
+        }
+      );
+    }
+
+    function spatialHeatmapColour(temperatureK) {
+      const temperatureC = temperatureK - 273.15;
+      const fraction = Math.max(0, Math.min(1,
+        (temperatureC - HEATMAP_SCALE_C.minimum) /
+        (HEATMAP_SCALE_C.maximum - HEATMAP_SCALE_C.minimum)
+      ));
+      let lower = HEATMAP_COLOURS[0];
+      let upper = HEATMAP_COLOURS[HEATMAP_COLOURS.length - 1];
+      for (let i = 1; i < HEATMAP_COLOURS.length; i++) {
+        if (fraction <= HEATMAP_COLOURS[i].position) {
+          lower = HEATMAP_COLOURS[i - 1];
+          upper = HEATMAP_COLOURS[i];
+          break;
+        }
+      }
+      const localFraction = (fraction - lower.position) /
+        (upper.position - lower.position);
+      const rgb = lower.rgb.map((channel, index) =>
+        Math.round(channel + localFraction * (upper.rgb[index] - channel))
+      );
+      return `rgb(${rgb.join(",")})`;
+    }
+
+    function drawSpatialHeatmap() {
+      const temperature = validateSpatialField(spatialState.temperature);
+      const ratio = window.devicePixelRatio || 1;
+      const bounds = elements.spatialHeatmap.getBoundingClientRect();
+      const width = Math.max(240, bounds.width);
+      const height = Math.max(240, bounds.height);
+      elements.spatialHeatmap.width = Math.round(width * ratio);
+      elements.spatialHeatmap.height = Math.round(height * ratio);
+      const context = elements.spatialHeatmap.getContext("2d");
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.clearRect(0, 0, width, height);
+
+      const margin = { left: 58, right: 18, top: 20, bottom: 48 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const cellWidth = plotWidth / SPATIAL_MODEL.cellsX;
+      const cellHeight = plotHeight / SPATIAL_MODEL.cellsY;
+      const plotBottom = margin.top + plotHeight;
+      const plotBottomPixels = Math.round(plotBottom * ratio);
+
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          const leftPixels = Math.round(
+            (margin.left + col * cellWidth) * ratio
+          );
+          const rightPixels = Math.round(
+            (margin.left + (col + 1) * cellWidth) * ratio
+          );
+          // Notebook heatmaps use origin="lower": row zero is at y = 0 m.
+          const topPixels = Math.round(plotBottomPixels -
+            (row + 1) * cellHeight * ratio);
+          const bottomPixels = Math.round(plotBottomPixels -
+            row * cellHeight * ratio);
+          context.fillStyle = spatialHeatmapColour(temperature[row][col]);
+          context.fillRect(
+            leftPixels / ratio,
+            topPixels / ratio,
+            (rightPixels - leftPixels) / ratio,
+            (bottomPixels - topPixels) / ratio
+          );
+        }
+      }
+
+      if (spatialState.configuration.serverDistribution === "localized") {
+        context.save();
+        context.strokeStyle = "rgba(20, 34, 55, 0.75)";
+        context.lineWidth = 2;
+        context.setLineDash([5, 3]);
+        for (const [columnStart, columnEnd] of [[4, 9], [21, 26]]) {
+          const rackLeft = margin.left + columnStart * cellWidth;
+          const rackRight = margin.left + columnEnd * cellWidth;
+          const rackBottom = plotBottom - 5 * cellHeight;
+          const rackTop = plotBottom - 15 * cellHeight;
+          context.strokeRect(
+            rackLeft,
+            rackTop,
+            rackRight - rackLeft,
+            rackBottom - rackTop
+          );
+        }
+        context.restore();
+      }
+
+      if (spatialState.configuration.coolingDistribution === "localized") {
+        context.save();
+        context.strokeStyle = "rgba(255, 255, 255, 0.95)";
+        context.fillStyle = "rgba(0, 127, 140, 0.18)";
+        context.lineWidth = 3;
+        for (const column of [0, SPATIAL_MODEL.cellsX - 1]) {
+          const columnLeft = margin.left + column * cellWidth;
+          context.fillRect(columnLeft, margin.top, cellWidth, plotHeight);
+          context.strokeRect(columnLeft, margin.top, cellWidth, plotHeight);
+        }
+        context.restore();
+      }
+
+      context.font = "12px system-ui, sans-serif";
+      context.strokeStyle = "#526176";
+      context.fillStyle = "#34445c";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(margin.left, margin.top);
+      context.lineTo(margin.left, plotBottom);
+      context.lineTo(margin.left + plotWidth, plotBottom);
+      context.stroke();
+
+      for (let x = 0; x <= SPATIAL_MODEL.lengthX; x += 5) {
+        const px = margin.left + (x / SPATIAL_MODEL.lengthX) * plotWidth;
+        context.beginPath();
+        context.moveTo(px, plotBottom);
+        context.lineTo(px, plotBottom + 4);
+        context.stroke();
+        context.textAlign = "center";
+        context.textBaseline = "top";
+        context.fillText(String(x), px, plotBottom + 7);
+      }
+      for (let y = 0; y <= SPATIAL_MODEL.lengthY; y += 5) {
+        const py = plotBottom - (y / SPATIAL_MODEL.lengthY) * plotHeight;
+        context.beginPath();
+        context.moveTo(margin.left - 4, py);
+        context.lineTo(margin.left, py);
+        context.stroke();
+        context.textAlign = "right";
+        context.textBaseline = "middle";
+        context.fillText(String(y), margin.left - 8, py);
+      }
+
+      context.textAlign = "center";
+      context.textBaseline = "bottom";
+      context.fillText("x (m)", margin.left + plotWidth / 2, height - 2);
+      context.save();
+      context.translate(14, margin.top + plotHeight / 2);
+      context.rotate(-Math.PI / 2);
+      context.textAlign = "center";
+      context.textBaseline = "top";
+      context.fillText("y (m)", 0, 0);
+      context.restore();
+
+      elements.spatialHeatmap.setAttribute(
+        "aria-label",
+        `Spatial temperature heatmap of ${SPATIAL_MODEL.cellsX} columns by ` +
+        `${SPATIAL_MODEL.cellsY} rows over ${SPATIAL_MODEL.lengthX} by ` +
+        `${SPATIAL_MODEL.lengthY} metres at ${(spatialState.time / 3600).toFixed(2)} hours.`
+      );
+    }
+
+    function finishSpatialVerification() {
+      const configuration = spatialState.configuration;
+      const finalRates = spatialRates(spatialState.temperature, configuration);
+      const storedEnergyJ = MODEL.thermalCapacity *
+        (finalRates.meanTemperature - SPATIAL_MODEL.initialTemperature);
+      const energyResidualJ = storedEnergyJ -
+        spatialState.integratedItJ +
+        spatialState.integratedCoolingJ +
+        spatialState.integratedPassiveJ;
+      const expectedItHeatW = serverHeat(configuration.workload);
+      const checks = {
+        ...spatialState.verification.checks,
+        totalItHeatConserved:
+          Math.abs(finalRates.itHeatW - expectedItHeatW) <= SPATIAL_TOLERANCES.heatRateW &&
+          Math.abs(spatialState.integratedItJ - expectedItHeatW * SPATIAL_MODEL.duration) <=
+            SPATIAL_TOLERANCES.energyJ,
+        coolingWithinCapacity: spatialState.maximumCooling <=
+          configuration.coolingCapacity + SPATIAL_TOLERANCES.heatRateW,
+        finiteThroughout: spatialState.meanTemperatures.every(Number.isFinite) &&
+          spatialState.coolingDemands.every(Number.isFinite),
+        energyBalanceWithinTolerance: Math.abs(energyResidualJ) <= SPATIAL_TOLERANCES.energyJ
+      };
+      if (!isSpatialBaseline(configuration)) {
+        const passed = Object.values(checks).every(Boolean);
+        elements.validation.classList.toggle("pending", !passed);
+        elements.validation.querySelector("h3").textContent =
+          `Spatial numerical validation — ${passed ? "PASS" : "CHECK"}`;
+        elements.validation.querySelector("h3").style.color = passed ? "var(--green)" : "var(--red)";
+        elements.validationResult.textContent =
+          `Final temperature range ${(finalRates.maximumTemperature - finalRates.minimumTemperature).toFixed(4)} K. ` +
+          `Peak cooling ${(spatialState.maximumCooling / 1000).toFixed(4)} kW / ` +
+          `${(configuration.coolingCapacity / 1000).toFixed(2)} kW capacity. ` +
+          (checks.finiteThroughout ? "Temperature fields remained finite." : "A non-finite result needs review.");
+        elements.validationDetail.textContent =
+          `IT heat ${(finalRates.itHeatW / 1000).toFixed(2)} kW. ` +
+          `Energy residual ${energyResidualJ.toExponential(3)} J with a ${SPATIAL_TOLERANCES.energyJ} J tolerance. ` +
+          `Uncapped timestep limit ${spatialState.verification.timestepLimit.toFixed(2)} s. ` +
+          (passed ? "All numerical checks passed." : "One or more numerical checks need review.");
+        spatialState.verification = { ...spatialState.verification, checks, passed, storedEnergyJ, energyResidualJ };
+        return;
+      }
+
+      const checkpoints = spatialState.checkpoints;
+      let maximumCheckpointError = 0;
+      let checkpointMetricsPass = true;
+      for (const hour of [0, 6, 12, 24]) {
+        const checkpoint = checkpoints[hour];
+        const expected = SPATIAL_NOTEBOOK_REFERENCE.checkpoints[hour];
+        if (!checkpoint) {
+          checkpointMetricsPass = false;
+          continue;
+        }
+        maximumCheckpointError = Math.max(
+          maximumCheckpointError,
+          Math.abs(checkpoint.meanK - expected),
+          Math.abs(checkpoint.maximumK - expected),
+          Math.abs(checkpoint.minimumK - expected)
+        );
+        checkpointMetricsPass = checkpointMetricsPass &&
+          Math.abs(checkpoint.meanK - expected) <= SPATIAL_TOLERANCES.temperatureK &&
+          Math.abs(checkpoint.maximumK - expected) <= SPATIAL_TOLERANCES.temperatureK &&
+          Math.abs(checkpoint.minimumK - expected) <= SPATIAL_TOLERANCES.temperatureK;
+      }
+
+      const finalFieldError = Math.max(...spatialState.temperature.flatMap(row =>
+        Array.from(row, value =>
+          Math.abs(value - SPATIAL_NOTEBOOK_REFERENCE.checkpoints[24]))
+      ));
+      const referenceErrors = {
+        itHeatW: Math.abs(finalRates.itHeatW - SPATIAL_NOTEBOOK_REFERENCE.itHeatW),
+        coolingW: Math.abs(finalRates.coolingW - SPATIAL_NOTEBOOK_REFERENCE.coolingFinalW),
+        passiveW: Math.abs(finalRates.passiveW - SPATIAL_NOTEBOOK_REFERENCE.passiveFinalW),
+        integratedItJ: Math.abs(
+          spatialState.integratedItJ - SPATIAL_NOTEBOOK_REFERENCE.itIntegratedJ
+        ),
+        integratedCoolingJ: Math.abs(
+          spatialState.integratedCoolingJ - SPATIAL_NOTEBOOK_REFERENCE.coolingIntegratedJ
+        ),
+        integratedPassiveJ: Math.abs(
+          spatialState.integratedPassiveJ - SPATIAL_NOTEBOOK_REFERENCE.passiveIntegratedJ
+        ),
+        storedEnergyJ: Math.abs(storedEnergyJ - SPATIAL_NOTEBOOK_REFERENCE.storedEnergyJ),
+        integratedNetJ: Math.abs(
+          spatialState.integratedItJ - spatialState.integratedCoolingJ -
+          spatialState.integratedPassiveJ - SPATIAL_NOTEBOOK_REFERENCE.energyBalanceJ
+        )
+      };
+      Object.assign(checks, {
+        allCheckpointStatisticsMatch: checkpointMetricsPass,
+        finalFieldMatchesNotebook:
+          finalFieldError <= SPATIAL_TOLERANCES.temperatureK,
+        totalItHeatMatchesNotebook:
+          referenceErrors.itHeatW <= SPATIAL_TOLERANCES.heatRateW &&
+          referenceErrors.integratedItJ <= SPATIAL_TOLERANCES.energyJ,
+        finalCoolingMatchesNotebook:
+          referenceErrors.coolingW <= SPATIAL_TOLERANCES.heatRateW &&
+          referenceErrors.integratedCoolingJ <= SPATIAL_TOLERANCES.energyJ,
+        finalPassiveExchangeMatchesNotebook:
+          referenceErrors.passiveW <= SPATIAL_TOLERANCES.heatRateW &&
+          referenceErrors.integratedPassiveJ <= SPATIAL_TOLERANCES.energyJ,
+        energyBalanceWithinTolerance:
+          checks.energyBalanceWithinTolerance &&
+          referenceErrors.storedEnergyJ <= SPATIAL_TOLERANCES.energyJ &&
+          referenceErrors.integratedNetJ <= SPATIAL_TOLERANCES.energyJ
+      });
+      const passed = Object.values(checks).every(Boolean);
+      elements.validation.classList.toggle("pending", !passed);
+      elements.validation.querySelector("h3").textContent =
+        `Notebook spatial baseline comparison — ${passed ? "PASS" : "CHECK"}`;
+      elements.validation.querySelector("h3").style.color =
+        passed ? "var(--green)" : "var(--red)";
+      elements.validationResult.textContent =
+        `Initial-field error ${spatialState.verification.initialFieldErrorK.toExponential(3)} K; ` +
+        `zero initial diffusion; one-step field error ` +
+        `${spatialState.verification.oneStepErrorK.toExponential(3)} K. ` +
+        `6/12/24 h mean/max/min errors ≤ ${maximumCheckpointError.toExponential(3)} K; ` +
+        `final 600-cell field max error ${finalFieldError.toExponential(3)} K. ` +
+        `Cooling peak ${(spatialState.maximumCooling / 1000).toFixed(4)} kW / ` +
+        `${(configuration.coolingCapacity / 1000).toFixed(2)} kW capacity.`;
+      elements.validationDetail.textContent =
+        `IT final/integrated errors: ${referenceErrors.itHeatW.toExponential(2)} W / ` +
+        `${referenceErrors.integratedItJ.toExponential(2)} J; cooling: ` +
+        `${referenceErrors.coolingW.toExponential(2)} W / ` +
+        `${referenceErrors.integratedCoolingJ.toExponential(2)} J; passive: ` +
+        `${referenceErrors.passiveW.toExponential(2)} W / ` +
+        `${referenceErrors.integratedPassiveJ.toExponential(2)} J. ` +
+        `Energy residual ${energyResidualJ.toExponential(3)} J; tolerance ` +
+        `${SPATIAL_TOLERANCES.energyJ} J. ${passed ? "All checks passed." : "One or more checks need review."}`;
+      spatialState.verification = {
+        ...spatialState.verification,
+        checks,
+        passed,
+        maximumCheckpointErrorK: maximumCheckpointError,
+        finalFieldErrorK: finalFieldError,
+        referenceErrors,
+        storedEnergyJ,
+        energyResidualJ
+      };
+    }
+
+    function advanceSpatialOneStep() {
+      const configuration = spatialState.configuration;
+      const { next, rates } = advanceSpatialField(spatialState.temperature, configuration);
+      const nextRates = spatialRates(next, configuration);
+      const integratedItJ = spatialState.integratedItJ + rates.itHeatW * SPATIAL_MODEL.timeStep;
+      const integratedCoolingJ = spatialState.integratedCoolingJ + rates.coolingW * SPATIAL_MODEL.timeStep;
+      const integratedPassiveJ = spatialState.integratedPassiveJ + rates.passiveW * SPATIAL_MODEL.timeStep;
+      if (![integratedItJ, integratedCoolingJ, integratedPassiveJ].every(Number.isFinite)) {
+        throw new Error("Spatial energy accounting produced a non-finite total.");
+      }
+      spatialState.integratedItJ = integratedItJ;
+      spatialState.integratedCoolingJ = integratedCoolingJ;
+      spatialState.integratedPassiveJ = integratedPassiveJ;
+      spatialState.temperature = next;
+      spatialState.time = Math.min(
+        spatialState.time + SPATIAL_MODEL.timeStep, SPATIAL_MODEL.duration
+      );
+      recordSpatialCurrentState(nextRates);
+    }
+
+    function setSpatialRunning(isRunning) {
+      spatialState.running = isRunning;
+      elements.start.disabled = isRunning || spatialState.failed || spatialState.time >= SPATIAL_MODEL.duration;
+      elements.pause.disabled = !isRunning;
+      elements.runStatus.textContent = isRunning
+        ? "Running: 5 spatial Forward Euler steps per animation frame."
+        : spatialState.time >= SPATIAL_MODEL.duration
+          ? "Spatial simulation complete. Reset to run again."
+          : spatialState.time > 0
+            ? "Spatial simulation paused. Start resumes or Reset restarts."
+            : "Ready. Press Start to run the 24-hour 2D spatial simulation.";
+    }
+
+    function spatialAnimationFrame() {
+      if (!spatialState.running) return;
+      spatialState.frameId = null;
+      try {
+        for (let i = 0; i < STEPS_PER_FRAME &&
+            spatialState.time < SPATIAL_MODEL.duration; i++) {
+          advanceSpatialOneStep();
+        }
+        updateSpatialOutputs();
+        drawSpatialCharts();
+        drawSpatialHeatmap();
+        if (spatialState.time >= SPATIAL_MODEL.duration) {
+          setSpatialRunning(false);
+          finishSpatialVerification();
+          return;
+        }
+        spatialState.frameId = window.requestAnimationFrame(spatialAnimationFrame);
+      } catch (error) {
+        spatialState.failed = true;
+        setSpatialRunning(false);
+        elements.compareHeatDistributionsButton.disabled = true;
+        const reason = error instanceof Error ? error.message : String(error);
+        elements.runStatus.textContent = `Spatial simulation stopped. ${reason} Press Reset to restart.`;
+      }
+    }
+
+    function updateModePresentation() {
+      const spatial = currentMode() === "spatial";
+      elements.spatialHeatmapCard.hidden = !spatial;
+      elements.spatialProgress.hidden = !spatial;
+      elements.serverDistributionControl.hidden = !spatial;
+      elements.coolingDistributionControl.hidden = !spatial;
+      elements.setpointControl.hidden = !spatial;
+      if (spatial) elements.singleZoneSettingsStatus.hidden = true;
+      else elements.spatialSettingsStatus.hidden = true;
+      elements.comparisonControl.hidden = !spatial;
+      elements.heatDistributionComparison.hidden =
+        !spatial || !comparisonHasResults;
+      elements.rackLegend.hidden = !spatial ||
+        elements.serverDistribution.value !== "localized";
+      elements.coolingLegend.hidden = !spatial ||
+        elements.coolingDistribution.value !== "localized";
+      elements.temperatureRangeMetric.hidden = !spatial;
+      elements.hotspotMetric.hidden = !spatial;
+      elements.capacityUtilizationMetric.hidden = !spatial;
+      elements.temperatureLabel.textContent = spatial
+        ? "Current mean spatial temperature"
+        : "Current zone temperature";
+      elements.maximumTemperatureLabel.textContent = spatial
+        ? "Maximum grid temperature reached"
+        : "Maximum temperature reached";
+      elements.temperatureChartTitle.textContent = spatial
+        ? "Mean spatial temperature"
+        : "Zone temperature";
+      elements.temperatureChartDescription.textContent = spatial
+        ? "Mean grid temperature (°C) over simulated time (hours)"
+        : "Temperature (°C) over simulated time (hours)";
+      elements.coolingChartTitle.textContent = spatial
+        ? "Total spatial thermal cooling demand"
+        : "Active thermal cooling demand";
+      elements.coolingChartDescription.textContent = spatial
+        ? "Total delivered heat-removal rate (kW thermal) over simulated hours"
+        : "Heat-removal rate (kW thermal) over simulated time (hours)";
+      elements.modeNote.textContent = spatial
+        ? "30 m × 20 m grid with 1 m cells and 10-second steps over 24 simulated hours."
+        : "Single-zone baseline; use the controls below to set parameters.";
+      elements.appSubtitle.textContent = spatial
+        ? "Data Centre Thermal Simulation · Interactive 2D spatial mode"
+        : "Data Centre Thermal Simulation · Interactive single-zone mode";
+      elements.temperatureChart.setAttribute(
+        "aria-label",
+        spatial
+          ? "Line chart of mean grid temperature in degrees Celsius over simulation time in hours"
+          : "Line chart of zone temperature in degrees Celsius over simulation time in hours"
+      );
+      elements.coolingChart.setAttribute(
+        "aria-label",
+        spatial
+          ? "Line chart of total spatial thermal cooling demand in kilowatts over simulated time in hours, including cooling capacity"
+          : "Line chart of active thermal cooling demand in kilowatts over simulation time in hours, including cooling capacity"
+      );
+    }
+
+    function runModel(parameters) {
+      let temperature = MODEL.initialTemperature;
+      let maximumTemperature = temperature;
+      let maximumCooling = 0;
+      for (let time = 0; time < MODEL.duration; time += MODEL.timeStep) {
+        const cooling = coolingDemand(temperature, parameters.coolingCapacity);
+        maximumCooling = Math.max(maximumCooling, cooling);
+        temperature += MODEL.timeStep * netHeatRate(
+          temperature,
+          parameters.workload,
+          parameters.ambientTemperature,
+          parameters.coolingCapacity
+        ) / MODEL.thermalCapacity;
+        maximumTemperature = Math.max(maximumTemperature, temperature);
+      }
+      maximumCooling = Math.max(
+        maximumCooling,
+        coolingDemand(temperature, parameters.coolingCapacity)
+      );
+      return { maximumTemperature, maximumCooling };
+    }
+
+    function updateBaselineValidation() {
+      const baseline = runModel(BASELINE);
+      const maximumTemperatureC = baseline.maximumTemperature - 273.15;
+      const maximumCoolingKw = baseline.maximumCooling / 1000;
+      const temperatureMatches =
+        Math.abs(maximumTemperatureC - VALIDATION_REFERENCE.maximumTemperatureC) <=
+        VALIDATION_REFERENCE.tolerance;
+      const coolingMatches =
+        Math.abs(maximumCoolingKw - VALIDATION_REFERENCE.maximumCoolingKw) <=
+        VALIDATION_REFERENCE.tolerance;
+      const passed = temperatureMatches && coolingMatches;
+
+      elements.validation.classList.remove("pending");
+      elements.validationResult.textContent =
+        `Calculated baseline: maximum temperature ${maximumTemperatureC.toFixed(4)} °C; ` +
+        `maximum thermal cooling demand ${maximumCoolingKw.toFixed(4)} kW. ` +
+        `Comparison: ${passed ? "within" : "outside"} ±${VALIDATION_REFERENCE.tolerance.toFixed(2)} ` +
+        `of the approximate notebook reference values.`;
+      elements.validation.querySelector("h3").textContent =
+        `Notebook baseline comparison — ${passed ? "PASS" : "CHECK"}`;
+      elements.validation.querySelector("h3").style.color = passed ? "var(--green)" : "var(--red)";
+    }
+
+    function setRunning(isRunning) {
+      state.running = isRunning;
+      elements.start.disabled = isRunning || state.time >= MODEL.duration;
+      elements.pause.disabled = !isRunning;
+      elements.runStatus.textContent = isRunning
+        ? "Running: 5 Forward Euler steps per animation frame."
+        : state.time >= MODEL.duration
+          ? "Simulation complete. Press Reset to run again."
+          : state.time > 0
+            ? "Paused. Press Start to resume or Reset to restart."
+            : "Ready. Press Start to run the 24-hour simulation.";
+    }
+
+    function animationFrame() {
+      if (currentMode() === "spatial") {
+        spatialAnimationFrame();
+        return;
+      }
+      if (!state.running) return;
+      const parameters = state.configuration;
+      for (let i = 0; i < STEPS_PER_FRAME && state.time < MODEL.duration; i++) {
+        advanceOneStep(parameters);
+      }
+      updateOutputs(parameters);
+      drawCharts(parameters);
+
+      if (state.time >= MODEL.duration) {
+        setRunning(false);
+        updateBaselineValidation();
+        return;
+      }
+      state.frameId = window.requestAnimationFrame(animationFrame);
+    }
+
+    function startSimulation() {
+      if (comparisonRunning) return;
+      if (currentMode() === "spatial") {
+        if (spatialState.running || spatialState.failed ||
+            spatialState.time >= SPATIAL_MODEL.duration) return;
+        setSpatialRunning(true);
+        spatialState.frameId = window.requestAnimationFrame(spatialAnimationFrame);
+        return;
+      }
+      if (state.running || state.time >= MODEL.duration) return;
+      setRunning(true);
+      state.frameId = window.requestAnimationFrame(animationFrame);
+    }
+
+    function pauseSimulation() {
+      if (comparisonRunning) return;
+      if (currentMode() === "spatial") {
+        if (spatialState.failed) return;
+        if (spatialState.frameId !== null) {
+          window.cancelAnimationFrame(spatialState.frameId);
+          spatialState.frameId = null;
+        }
+        setSpatialRunning(false);
+        return;
+      }
+      if (state.frameId !== null) {
+        window.cancelAnimationFrame(state.frameId);
+        state.frameId = null;
+      }
+      setRunning(false);
+    }
+
+    function resetSimulation() {
+      if (comparisonRunning) return;
+      if (currentMode() === "spatial") {
+        resetSpatialSimulation(selectedSpatialSettings());
+        return;
+      }
+      resetSingleZoneSimulation(Object.freeze(selectedParameters()));
+    }
+
+    function resetSingleZoneSimulation(configuration) {
+      if (state.frameId !== null) {
+        window.cancelAnimationFrame(state.frameId);
+        state.frameId = null;
+      }
+      state.running = false;
+      state.time = 0;
+      state.configuration = configuration;
+      state.temperature = MODEL.initialTemperature;
+      state.maximumTemperature = MODEL.initialTemperature;
+      state.maximumCooling = 0;
+      state.times = [];
+      state.temperatures = [];
+      state.coolingDemands = [];
+
+      recordCurrentState(configuration);
+      updateControlLabels();
+      updateSingleZoneSettingsStatus();
+      updateOutputs(configuration);
+      drawCharts(configuration);
+      elements.validation.classList.add("pending");
+      elements.validation.querySelector("h3").textContent = "Notebook baseline comparison";
+      elements.validation.querySelector("h3").style.color = "";
+      elements.validationResult.textContent = "Available when a simulation run finishes.";
+      elements.validationDetail.textContent = BASELINE_VALIDATION_DETAIL;
+      setRunning(false);
+    }
+
+    function handleModeChange() {
+      if (comparisonRunning) {
+        elements.simulationMode.value = "spatial";
+        return;
+      }
+      if (state.frameId !== null) {
+        window.cancelAnimationFrame(state.frameId);
+        state.frameId = null;
+      }
+      if (spatialState.frameId !== null) {
+        window.cancelAnimationFrame(spatialState.frameId);
+        spatialState.frameId = null;
+      }
+      state.running = false;
+      spatialState.running = false;
+
+      const spatial = currentMode() === "spatial";
+      if (spatial) {
+        savedSingleZoneControls = {
+          workload: elements.workload.value,
+          ambient: elements.ambient.value,
+          capacity: elements.capacity.value
+        };
+        elements.workload.value = String(Math.round(savedSpatialControls.workload * 100));
+        elements.ambient.value =
+          String(savedSpatialControls.ambientTemperature - 273.15);
+        elements.capacity.value =
+          String(savedSpatialControls.coolingCapacity / 1000);
+        elements.setpoint.value =
+          String(savedSpatialControls.setpointTemperature - 273.15);
+      } else if (savedSingleZoneControls !== null) {
+        savedSpatialControls = selectedSpatialSettings();
+        elements.workload.value = savedSingleZoneControls.workload;
+        elements.ambient.value = savedSingleZoneControls.ambient;
+        elements.capacity.value = savedSingleZoneControls.capacity;
+        savedSingleZoneControls = null;
+      }
+
+      updateModePresentation();
+      if (spatial) {
+        resetSpatialSimulation();
+        redrawComparisonHeatmaps();
+      } else {
+        resetSingleZoneSimulation(state.configuration);
+      }
+    }
+
+    function handleParameterChange() {
+      if (comparisonRunning) return;
+      updateControlLabels();
+      if (currentMode() === "spatial") {
+        updateSpatialSettingsStatus();
+        return;
+      }
+      if (state.running) pauseSimulation();
+      updateSingleZoneSettingsStatus();
+    }
+
+    elements.start.addEventListener("click", startSimulation);
+    elements.pause.addEventListener("click", pauseSimulation);
+    elements.reset.addEventListener("click", resetSimulation);
+    elements.simulationMode.addEventListener("change", handleModeChange);
+    elements.compareHeatDistributionsButton.addEventListener("click", compareHeatDistributions);
+    for (const selector of [elements.serverDistribution, elements.coolingDistribution]) {
+      selector.addEventListener("change", () => {
+        if (currentMode() === "spatial" && !comparisonRunning) {
+          resetSpatialSimulation();
+          updateModePresentation();
+        }
+      });
+    }
+    [elements.workload, elements.ambient, elements.capacity, elements.setpoint].forEach(input => {
+      input.addEventListener("input", handleParameterChange);
+    });
+
+    window.addEventListener("resize", () => {
+      if (currentMode() === "spatial") {
+        redrawComparisonHeatmaps();
+        if (spatialState.failed) return;
+        drawSpatialCharts();
+        drawSpatialHeatmap();
+      }
+      else drawCharts(state.configuration);
+    });
+
+    updateModePresentation();
+    resetSimulation();
+  </script>
+</body>
+</html>
