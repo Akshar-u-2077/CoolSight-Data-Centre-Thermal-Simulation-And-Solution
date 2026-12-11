@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-27",
+  "path_root": "outer workspace directory",
+  "scope": "Supplied non-environment files. Excludes generated documentation and installed virtual environment contents.",
+  "all_contents_unchanged": true,
+  "observed_path_changes": "Notebook renamed during audit outside the documentation work. Contents match exactly.",
+  "files": {
+    ".DS_Store": {
+      "current_path": ".DS_Store",
+      "before_sha256": "4466555f74eb5a03510c5572698ac4b0658f886c972f181cd1b0676f91de6353",
+      "after_sha256": "4466555f74eb5a03510c5572698ac4b0658f886c972f181cd1b0676f91de6353",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    ".vscode/settings.json": {
+      "current_path": ".vscode/settings.json",
+      "before_sha256": "bbc0bc5c1cd4598aebe369debb9d79af7204318a379a1f80d62eff09bc11c422",
+      "after_sha256": "bbc0bc5c1cd4598aebe369debb9d79af7204318a379a1f80d62eff09bc11c422",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "HOW_TO_USE_THIS_TEMPLATE.md": {
+      "current_path": "HOW_TO_USE_THIS_TEMPLATE.md",
+      "before_sha256": "68653e21199021035c89d8a1ceab22c39ca5fa9d4d0e12e472d6e3f949fc5f5f",
+      "after_sha256": "68653e21199021035c89d8a1ceab22c39ca5fa9d4d0e12e472d6e3f949fc5f5f",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/.DS_Store": {
+      "current_path": "project-name/.DS_Store",
+      "before_sha256": "4897ed94ce1974f10f20dedc91d559465ad1654a35550f914102ab27aed6045c",
+      "after_sha256": "4897ed94ce1974f10f20dedc91d559465ad1654a35550f914102ab27aed6045c",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/.gitignore": {
+      "current_path": "project-name/.gitignore",
+      "before_sha256": "87de79a9d1c2b9d0c71965ff7a506bdc60f8379d6d03369ee5cb14a693850f01",
+      "after_sha256": "87de79a9d1c2b9d0c71965ff7a506bdc60f8379d6d03369ee5cb14a693850f01",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/LICENSE": {
+      "current_path": "project-name/LICENSE",
+      "before_sha256": "a73f60a5c22c7ffa09c2348c11233811c9daebb14471fb8b18fef2146464f6b4",
+      "after_sha256": "a73f60a5c22c7ffa09c2348c11233811c9daebb14471fb8b18fef2146464f6b4",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/README.md": {
+      "current_path": "project-name/README.md",
+      "before_sha256": "d6f0ee0e727745841e9e210b0e1bf1afe5f211856435edc948d67e8d0c665788",
+      "after_sha256": "d6f0ee0e727745841e9e210b0e1bf1afe5f211856435edc948d67e8d0c665788",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/REFERENCES.md": {
+      "current_path": "project-name/REFERENCES.md",
+      "before_sha256": "f2bb17345b85a33292fb672be0c96f990e237cd8180e64616a7e38f87091e566",
+      "after_sha256": "f2bb17345b85a33292fb672be0c96f990e237cd8180e64616a7e38f87091e566",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/Report/SE4042_Report_Draft.md": {
+      "current_path": "project-name/Report/SE4042_Report_Draft.md",
+      "before_sha256": "6aa5d44b1434a374cfa4356d6987a5e770d55ae2289128ddd8b284c19f1a73f7",
+      "after_sha256": "6aa5d44b1434a374cfa4356d6987a5e770d55ae2289128ddd8b284c19f1a73f7",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/THEORY.md": {
+      "current_path": "project-name/THEORY.md",
+      "before_sha256": "e61175c5848a6873e2a3734776ac796f2728f5310cb5a98626c5dee71ac2c1d1",
+      "after_sha256": "e61175c5848a6873e2a3734776ac796f2728f5310cb5a98626c5dee71ac2c1d1",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/USER_GUIDE.md": {
+      "current_path": "project-name/USER_GUIDE.md",
+      "before_sha256": "a3c56b4ede14664b5ac7959a6518d2c87f192badf850d9728f69628645c1f76b",
+      "after_sha256": "a3c56b4ede14664b5ac7959a6518d2c87f192badf850d9728f69628645c1f76b",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/data/README.md": {
+      "current_path": "project-name/data/README.md",
+      "before_sha256": "c964de499eb49a100632bfdf037e06044e5543399b287ccaabab5b1939fd91d2",
+      "after_sha256": "c964de499eb49a100632bfdf037e06044e5543399b287ccaabab5b1939fd91d2",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/docs/.nojekyll": {
+      "current_path": "project-name/docs/.nojekyll",
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/docs/index.html": {
+      "current_path": "project-name/docs/index.html",
+      "before_sha256": "c8a64750890af93c94efce48b59bef744be1491dd3c21753efb017693d44f111",
+      "after_sha256": "c8a64750890af93c94efce48b59bef744be1491dd3c21753efb017693d44f111",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/figures/.gitkeep": {
+      "current_path": "project-name/figures/.gitkeep",
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    },
+    "project-name/notebook/project-name.ipynb": {
+      "current_path": "project-name/notebook/Data_Centre_Thermal_Simulation.ipynb",
+      "before_sha256": "ab6dc8bcc7f651e5182902226114bbe0e5acedb0fc7aa451731de856d79e5cee",
+      "after_sha256": "ab6dc8bcc7f651e5182902226114bbe0e5acedb0fc7aa451731de856d79e5cee",
+      "contents_unchanged": true,
+      "path_unchanged": false
+    },
+    "project-name/requirements.txt": {
+      "current_path": "project-name/requirements.txt",
+      "before_sha256": "3e5e039610810c95eb00ac691e2dbc87c89da05036fcd727364cf4d50ac3c64a",
+      "after_sha256": "3e5e039610810c95eb00ac691e2dbc87c89da05036fcd727364cf4d50ac3c64a",
+      "contents_unchanged": true,
+      "path_unchanged": true
+    }
+  }
+}

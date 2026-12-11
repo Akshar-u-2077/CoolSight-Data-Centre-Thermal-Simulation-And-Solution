@@ -1,0 +1,211 @@
+=== Notebook cell 2 | local fresh Jupyter kernel ===
+Matplotlib is building the font cache; this may take a moment.
+
+numpy 2.5.5
+matplotlib 3.11.2
+
+=== Notebook cell 6 | local fresh Jupyter kernel ===
+(No displayed output.)
+
+=== Notebook cell 8 | local fresh Jupyter kernel ===
+Analytical check (50% workload, cooling disabled): maximum absolute error = 0.00552049 K; conservative bound = 0.00552187 K
+Time-step check (50% workload with cooling): maximum 10 s vs 5 s difference = 0.00277718 K; tolerance = 0.01 K
+Limiting case (zero heat, cooling disabled): maximum temperature difference from ambient = 0.000000000000 K
+PASS: all analytical, time-step, and limiting-case assertions
+
+=== Notebook cell 10 | local fresh Jupyter kernel ===
+**Figure 1 — Fixed-workload temperature comparison.** Each curve shows the modeled zone temperature over the 24-hour run at one constant server workload.
+[PNG notebook_fig01_fixed_temperature.png]
+**Figure 1 interpretation.** The curves and summary table show the simulated temperature response for each fixed workload. Compare the maximum temperatures across rows to see how this model responds as workload rises.
+**Figure 2 — Temperature under changing workload.** The workload progresses through 25%, 75%, 100%, and 50% stages, each lasting two hours.
+[PNG notebook_fig02_changing_temperature.png]
+**Figure 2 interpretation.** The simulated temperature rises during the higher-load stages and reaches its peak during the 100% workload stage; it then responds to the final 50% stage.
+**Figure 3 — Active thermal cooling demand under changing workload.** This is heat-removal rate, not cooling electrical consumption.
+[PNG notebook_fig03_changing_cooling.png]
+**Figure 3 interpretation.** Cooling demand follows the zone's thermal response to the changing workload and remains subject to the model's 45 kW capacity.
+### Deterministic numerical summaries
+
+| Scenario | Maximum temperature (°C) | Maximum active cooling demand (kW thermal) | Average active cooling demand (kW thermal) |
+|---|---:|---:|---:|
+| Idle (0%) | 24.55 | 5.45 | 5.07 |
+| Low (25%) | 25.45 | 14.55 | 14.02 |
+| Medium (50%) | 26.36 | 23.64 | 23.00 |
+| High (75%) | 27.27 | 32.73 | 31.98 |
+| Maximum (100%) | 28.18 | 41.82 | 40.97 |
+| Changing workload | 28.18 | 41.82 | 26.31 |
+
+PASS: 500 replications; parameter ranges, finite results, capacity, and same-seed reproducibility
+
+### Monte Carlo numerical summaries
+
+| Outcome | Mean | Standard deviation | Minimum | Maximum | 95% CI for mean |
+|---|---:|---:|---:|---:|---:|
+| Maximum zone temperature (°C) | 28.266 | 0.452 | 27.328 | 30.088 | [28.227, 28.306] |
+| Maximum active cooling demand (kW thermal) | 41.798 | 2.587 | 35.446 | 45.000 | [41.572, 42.025] |
+**Figure 4 — Distribution of maximum zone temperature.** Bars count replications in each temperature range.
+[PNG notebook_fig04_mc_temperature.png]
+**Figure 4 interpretation.** The histogram shows the spread of peak temperatures from the 500 assumed-parameter replications; the confidence interval in the table is for the estimated mean, not this individual-outcome spread.
+**Figure 5 — Distribution of maximum active cooling demand.** Cooling demand is thermal heat removal, not electrical power consumption.
+[PNG notebook_fig05_mc_cooling.png]
+**Figure 5 interpretation.** The histogram includes outcomes that reach the model's 45 kW cooling capacity; the summary table separately reports the range and confidence interval for the assumed parameter samples.
+
+=== Notebook cell 12 | local fresh Jupyter kernel ===
+PASS: normalized uniform/localized server heat integrates to total P_IT
+PASS: uncapped and globally capacity-limited cooling cases obey their expected totals
+PASS: insulated diffusion conserves integrated contribution and uniform fields have zero diffusion
+PASS: uniform spatial rate matches the single-zone energy balance
+PASS: short solver run; uncapped local-sink timestep limit = 666.667 s
+NOTE: the uncapped timestep check is not a stability proof for active global capacity limiting.
+
+=== Notebook cell 13 | local fresh Jupyter kernel ===
+Uncapped cooling: endpoint deg C and cooling integral MJ
+dt=10: mean=26.328881, max=26.328881, min=26.328881, cooling=68.46472132
+  energy residual=-2.052635e-06 J, tolerance=0.0108 J; uncapped local-sink dt limit=666.667 s
+dt=5: mean=26.328496, max=26.328496, min=26.328496, cooling=68.46821958
+  energy residual=-4.1425228e-06 J, tolerance=0.0108 J; uncapped local-sink dt limit=666.667 s
+dt=2.5: mean=26.328303, max=26.328303, min=26.328303, cooling=68.46997344
+  energy residual=-1.5955418e-05 J, tolerance=0.0108 J; uncapped local-sink dt limit=666.667 s
+  aligned 10s vs 5s: max field diff=0.001898419 K, mean diff=0.001898419 K, cooling-integral diff=3498.2561 J
+  aligned 5s vs 2.5s: max field diff=0.00094593957 K, mean diff=0.00094593957 K, cooling-integral diff=1753.8658 J
+
+
+Capacity-limited cooling: endpoint deg C and cooling integral MJ
+dt=10: mean=31.277956, max=31.277956, min=31.277956, cooling=162.00000000
+  energy residual=-1.6130507e-06 J, tolerance=0.018 J; uncapped local-sink dt limit=666.667 s
+dt=5: mean=31.278522, max=31.278522, min=31.278522, cooling=162.00000000
+  energy residual=-2.9690564e-06 J, tolerance=0.018 J; uncapped local-sink dt limit=666.667 s
+dt=2.5: mean=31.278804, max=31.278804, min=31.278804, cooling=162.00000000
+  energy residual=-4.9062073e-06 J, tolerance=0.018 J; uncapped local-sink dt limit=666.667 s
+  aligned 10s vs 5s: max field diff=0.00056560703 K, mean diff=0.00056560703 K, cooling-integral diff=0 J
+  aligned 5s vs 2.5s: max field diff=0.00028268117 K, mean diff=0.00028268117 K, cooling-integral diff=0 J
+
+PASS: one-step baseline/spatial difference=0 K (tolerance=1.0e-10 K)
+PASS: global cooling factor 0.450000 -> 0.448878; other-cell cooling 1125.000000 -> 1122.194514 W
+PASS: zero-source ambient equilibrium and integrated diffusion=0 W
+NOTE: refinement and boundedness are numerical evidence, not an unconditional stability proof for globally capacity-limited cooling.
+
+=== Notebook cell 14 | local fresh Jupyter kernel ===
+Uniform server heat: final mean/max/min = 28.181818/28.181818/28.181818 deg C
+  hottest row/col=(0, 0); centre x/y=(0.5, 0.5) m
+  IT final=50000.000 W; integrated=4320000000.000 J
+  cooling final=41818.182 W; integrated=3540223191.513 J
+  passive final=8181.818 W; integrated=697958626.667 J
+  capacity reached=False; final max-min=0.000000 deg C
+
+Localized server heat: final mean/max/min = 25.888087/50.885434/20.005662 deg C
+  hottest row/col=(9, 6); centre x/y=(6.5, 9.5) m
+  IT final=50000.000 W; integrated=4320000000.000 J
+  cooling final=44111.882 W; integrated=3761930221.952 J
+  passive final=5888.087 W; integrated=499188903.153 J
+  capacity reached=False; final max-min=30.879772 deg C
+PASS: matching configuration except source weights; equal total IT heat; finite fields; cooling <= Q_MAX.
+PASS: localized field spatial range=30.879772 deg C.
+
+=== Notebook cell 16 | local fresh Jupyter kernel ===
+Uniform cooling: final mean/max/min = 25.888087/50.885434/20.005662 deg C
+  maximum cells (row,col)=[(9, 6), (9, 23), (10, 6), (10, 23)]; centres (x,y) m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  max-min=30.879772 deg C; capacity reached=False; active steps=0/8641
+  capacity factor min/max=1.00000000/1.00000000
+  IT final/integrated=50000.000 W/4320000000.000 J
+  cooling final/integrated=44111.882 W/3761930221.952 J
+  passive final/integrated=5888.087 W/499188903.153 J
+  energy residual=3.2112002e-06 J
+
+Localized cooling: final mean/max/min = 69.921116/294.062561/20.063118 deg C
+  maximum cells (row,col)=[(9, 6), (9, 23), (10, 6), (10, 23)]; centres (x,y) m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  max-min=273.999443 deg C; capacity reached=False; active steps=0/8641
+  capacity factor min/max=1.00000000/1.00000000
+  IT final/integrated=50000.000 W/4320000000.000 J
+  cooling final/integrated=71.121 W/3482071.115 J
+  passive final/integrated=49921.116 W/3817306768.953 J
+  energy residual=2.2053719e-06 J
+PASS: same localized server map and equal total IT heat; only normalized cooling weights differ.
+PASS: both temperature histories are finite, cooling remains within Q_MAX, and energy residuals are within tolerance.
+
+=== Notebook cell 18 | local fresh Jupyter kernel ===
+Phase 5.3: localized IT weights, uniform cooling weights, 100% workload, 24 h, 10 s step.
+Only S_ALPHA_EFF changes; S_ALPHA_EFF and S_K_A are restored after each run.
+alpha (m^2/s) | dt (s) | mean C | max C | min C | range C | std C | RMS grad (K/m) | max grad (K/m)
+2.50e-05 | 10.0 | 25.611548 | 50.908540 | 20.000005 | 30.908535 | 11.220349 | 6.014855 | 26.174126
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  cooling request/delivered final=44388.435/44388.435 W; integrated=3787317115.917 J; capacity reached=False (0 active steps; factor 1.000000–1.000000)
+  IT final/integrated=50000.000 W/4320000000.000 J; passive final=5611.548 W; full-run min/max=20.000000/50.908540 °C
+  timestep restriction=833.333333 s; energy residual=-9.37283e-06 J (tolerance=0.432 J)
+5.00e-05 | 10.0 | 25.703534 | 50.905265 | 20.000266 | 30.905000 | 11.051530 | 5.771592 | 25.184949
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  cooling request/delivered final=44296.445/44296.445 W; integrated=3778400527.901 J; capacity reached=False (0 active steps; factor 1.000000–1.000000)
+  IT final/integrated=50000.000 W/4320000000.000 J; passive final=5703.534 W; full-run min/max=20.000000/50.905265 °C
+  timestep restriction=769.230769 s; energy residual=-3.94136e-06 J (tolerance=0.432 J)
+1.00e-04 | 10.0 | 25.888087 | 50.885434 | 20.005662 | 30.879772 | 10.748434 | 5.366765 | 23.476513
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  cooling request/delivered final=44111.882/44111.882 W; integrated=3761930221.952 J; capacity reached=False (0 active steps; factor 1.000000–1.000000)
+  IT final/integrated=50000.000 W/4320000000.000 J; passive final=5888.087 W; full-run min/max=20.000000/50.885434 °C
+  timestep restriction=666.666667 s; energy residual=3.2112e-06 J (tolerance=0.432 J)
+2.00e-04 | 10.0 | 26.258569 | 50.787202 | 20.059356 | 30.727846 | 10.232183 | 4.767206 | 20.830958
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  cooling request/delivered final=43741.390/43741.390 W; integrated=3729282356.296 J; capacity reached=False (0 active steps; factor 1.000000–1.000000)
+  IT final/integrated=50000.000 W/4320000000.000 J; passive final=6258.569 W; full-run min/max=20.000000/50.787202 °C
+  timestep restriction=526.315789 s; energy residual=-1.04308e-07 J (tolerance=0.432 J)
+5.00e-04 | 10.0 | 26.944896 | 50.175895 | 20.494496 | 29.681398 | 9.164861 | 3.799208 | 16.264651
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  cooling request/delivered final=43055.093/43055.093 W; integrated=3666436214.293 J; capacity reached=False (0 active steps; factor 1.000000–1.000000)
+  IT final/integrated=50000.000 W/4320000000.000 J; passive final=6944.896 W; full-run min/max=20.000000/50.175895 °C
+  timestep restriction=322.580645 s; energy residual=3.12924e-07 J (tolerance=0.432 J)
+PASS: baseline field max difference from Phase 5.1 = 0 K (tolerance 1.0e-10 K).
+PASS: normalized maps, identical IT heat, finite fields, Q_MAX bound, timestep limits, and energy balances.
+NOTE: the uncapped timestep check does not prove stability when global cooling capacity scaling is active.
+
+=== Notebook cell 21 | local fresh Jupyter kernel ===
+Phase 5.4: localized server heat, uniform cooling, alpha=1.0e-4 m^2/s, 24 h, dt=10 s.
+workload | IT heat W | mean C | max C | min C | range C | std C | final cooling req/del W | cooling MJ | passive final W | capacity util final/peak % | reached? | full-run min/max C
+   0.0% |  10000.0 |  22.0075 |  29.0855 |  20.0031 |   9.0825 |   3.1658 |   7992.48/  7992.48 |   676.781 |   2007.48 |   17.76/  17.76 | False | 20.0000/29.0855
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  integrated IT=864000000.000 J; integrated passive=167144199.101 J; energy residual=4.85033e-06 J (tolerance=0.0864 J); finite=True
+  25.0% |  20000.0 |  23.0801 |  34.5359 |  20.0044 |  14.5314 |   5.0493 |  16919.91/ 16919.91 |  1438.536 |   3080.06 |   37.60/  37.60 | False | 20.0000/34.5359
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  integrated IT=1728000000.000 J; integrated passive=258663278.168 J; energy residual=-1.86265e-07 J (tolerance=0.1728 J); finite=True
+  50.0% |  30000.0 |  24.0161 |  39.9857 |  20.0049 |  19.9809 |   6.9408 |  25983.90/ 25983.90 |  2212.673 |   4016.07 |   57.74/  57.74 | False | 20.0000/39.9857
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  integrated IT=2592000000.000 J; integrated passive=339166661.500 J; energy residual=2.83122e-07 J (tolerance=0.2592 J); finite=True
+  75.0% |  40000.0 |  24.9521 |  45.4356 |  20.0053 |  25.4303 |   8.8423 |  35047.89/ 35047.89 |  2987.239 |   4952.08 |   77.88/  77.88 | False | 20.0000/45.4356
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  integrated IT=3456000000.000 J; integrated passive=419240515.912 J; energy residual=-1.06543e-06 J (tolerance=0.3456 J); finite=True
+ 100.0% |  50000.0 |  25.8881 |  50.8854 |  20.0057 |  30.8798 |  10.7484 |  44111.88/ 44111.88 |  3761.930 |   5888.09 |   98.03/  98.03 | False | 20.0000/50.8854
+  max locations row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  integrated IT=4320000000.000 J; integrated passive=499188903.153 J; energy residual=3.2112e-06 J (tolerance=0.432 J); finite=True
+
+Maximum-temperature linear-fit R^2 across these five workload cases=1.00000000; fit residuals (°C)=[-2.094078e-04  2.094077e-04  1.047039e-04  2.817302e-11 -1.047039e-04]
+100% workload max-field difference from Phase 5.1=0 K (tolerance=1.0e-10 K).
+PASS: fixed physical configuration, workload-equation IT heat, normalized unchanged maps, finite fields, Q_MAX bound, timestep, energy balance, and Phase 5.1 baseline comparison.
+NOTE: the uncapped timestep check is not an unconditional stability proof if global capacity scaling becomes active.
+
+=== Notebook cell 23 | local fresh Jupyter kernel ===
+Phase 5.5: localized server/cooling maps; 24 h; common dt=10 s; domain/grid and all other settings fixed.
+case | workload | alpha | dt/limit s | mean/max/min C | range/std C | IT W | cooling request/delivered W | cooling MJ | passive W/MJ | capacity % final/peak | reached/active steps | full-run min/max C
+A | 50% | 1.0e-04 | 10.0/64.516 | 49.9947/184.4401/20.0379 | 164.4022/49.6232 | 30000.0 | 0.00/0.00 | 0.000 | 29994.72/2292.053 | 0.00/0.00 | False/0 | 20.000/184.440
+  max cells row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  energy residual=9.53674e-07 J (tolerance=0.2592 J); capacity factor min/max=1.000000/1.000000; finite=True
+B | 75% | 1.0e-04 | 10.0/64.516 | 59.9706/239.2521/20.0505 | 219.2016/66.1738 | 40000.0 | 22.98/22.98 | 0.938 | 39970.63/3055.356 | 0.05/0.05 | False/0 | 20.000/239.252
+  max cells row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  energy residual=4.17233e-07 J (tolerance=0.3456 J); capacity factor min/max=1.000000/1.000000; finite=True
+C | 100% | 1.0e-04 | 10.0/64.516 | 69.9211/294.0626/20.0631 | 273.9994/82.7355 | 50000.0 | 71.12/71.12 | 3.482 | 49921.12/3817.307 | 0.16/0.16 | False/0 | 20.000/294.063
+  max cells row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  energy residual=2.20537e-06 J (tolerance=0.432 J); capacity factor min/max=1.000000/1.000000; finite=True
+D | 100% | 2.0e-04 | 10.0/62.893 | 69.2481/264.3156/20.6281 | 243.6875/70.6121 | 50000.0 | 745.51/745.51 | 48.790 | 49248.10/3778.729 | 1.66/1.66 | False/0 | 20.000/264.316
+  max cells row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  energy residual=1.78814e-07 J (tolerance=0.432 J); capacity factor min/max=1.000000/1.000000; finite=True
+E | 100% | 5.0e-04 | 10.0/58.480 | 66.5828/207.5409/24.0333 | 183.5076/51.2516 | 50000.0 | 3413.06/3413.06 | 248.577 | 46582.80/3605.595 | 7.58/7.58 | False/0 | 20.000/207.541
+  max cells row/col=[(9, 6), (9, 23), (10, 6), (10, 23)]; coordinates x/y m=[(6.5, 9.5), (23.5, 9.5), (6.5, 10.5), (23.5, 10.5)]
+  energy residual=-3.57628e-07 J (tolerance=0.432 J); capacity factor min/max=1.000000/1.000000; finite=True
+PASS: case C matches Phase 5.2 final field within 1.0e-10 K; observed difference=0 K.
+NOTE: uncapped timestep limits are checked, but do not prove unconditional stability if global capacity scaling is active.
+
+=== Notebook cell 25 | local fresh Jupyter kernel ===
+[PNG notebook_spatial_51_source_over_time.png]
+[PNG notebook_spatial_52_cooling_over_time.png]
+[PNG notebook_spatial_54_workload_fields.png]
+[PNG notebook_spatial_54_workload_summary.png]
+[PNG notebook_spatial_53_diffusivity_summary.png]
+[PNG notebook_spatial_55_combined_fields.png]
+Phase 6 validation: heatmap inputs are 2D (S_NY, S_NX), finite, converted from K to °C for display only.
+Temporal panels use exact stored samples at 0, 6, 12, and 24 hours; no interpolation is used.

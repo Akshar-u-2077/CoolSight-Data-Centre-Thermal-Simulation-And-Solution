@@ -1,0 +1,49 @@
+# 06 · Web application architecture and operation
+
+The self-contained [index.html](../docs/index.html) has inline CSS, semantic HTML and one inline JavaScript script, with no application server, package imports, build step or application network requests. The header states the research question. The main area contains simulation controls and live results with metrics, charts, optional spatial panels and a numerical-comparison panel. A collapsible About section explains use and gives the lumped equations. The footer identifies inputs as illustrative. HTML lines 1–323, 325–573 and 575–2602.
+
+## Controls and user flows
+
+| Control | Default, range or states | Behaviour | HTML lines |
+|---|---|---|---|
+| Simulation mode | Single-Zone (initial), 2D Spatial | Switches the engine and visible outputs. Cancels animations and resets the destination run using its applied configuration. Draft slider values are tracked separately per mode. | 337–345, 2310–2364, 2515–2560 |
+| Server heat distribution | Uniform, Localized | 2D only. Localized means the two assumed rack rectangles. Changing the map resets the run immediately with its previously applied numeric settings. | 347–354, 750–765, 1387–1416, 2578–2585 |
+| Cooling distribution | Uniform, Localized | 2D only. Localized means the two outer columns. Changing this map has the same reset semantics as changing the server map. | 355–362, 789–796, 1387–1416, 2578–2585 |
+| IT workload | 100%, range 0–100%, step 1% | Applied on Reset. Fixed throughout a run. | 364–368, 839–854, 2478–2485 |
+| Ambient | 20 °C, range 15–35 °C, step 0.5 °C | Applied on Reset. Initial temperature remains 20 °C. | 373–377, 579–595, 682–700, 839–854 |
+| Thermal capacity | 45 kW, range 20–60 kW, step 1 kW | Applied on Reset. The model uses watts internally. | 382–386, 839–854 |
+| Setpoint | 24 °C, 2D range 15–35 °C, step 0.5 °C | Editable only in 2D. Single-Zone uses a fixed 24 °C. | 391–398, 857–881, 2310–2340 |
+| Start / Pause | Start advances, Pause stops before next frame | Start resumes the existing run after Pause. Each callback advances up to five 10 s steps. At 24 h, the run completes and requires Reset before rerunning. | 407–412, 826, 2271–2307, 2412–2476 |
+| Reset | Time zero and fresh thermal state | Applies all current sliders, clears live histories and restarts the selected setup at 20 °C. Reset is followed by Start. A completed comparison can remain available. | 1387–1439, 2342–2352, 2478–2513 |
+| Compare Heat Distributions | 2D only | Runs four independent fixed baseline configurations. A live run is suspended and restored, and controls are temporarily disabled. | 400–404, 1781–1905 |
+
+Single-Zone slider edits pause a running simulation and show a pending-settings notice. The 2D sliders show a pending notice and the active run continues until paused, reset or switched. Values are translated to fractional load, kelvins and watts when applied. Reset applies both selected distribution maps and slider settings. These paths were exercised in Chrome. HTML lines 839–945, 1387–1439 and 2562–2588. [Browser control evidence](evidence/browser_controls.json).
+
+A simple comparison is to run defaults in each mode, then change spatial server heat to Localized and rerun. To compare both layout factors under the same settings, select **2D Spatial** and press **Compare Heat Distributions**. The active sliders and comparison setup are independent. See [results](07_Experimental_Design_and_Results.md).
+
+## JavaScript structure and state
+
+| Area | Responsibilities | HTML lines |
+|---|---|---|
+| Constants, DOM and run state | Frozen single-zone and spatial constants, default settings and notebook comparison data. DOM references grouped in `elements`. `state` and `spatialState` each hold applied configuration, temperatures, maxima, histories and scheduling state. Spatial state also tracks checkpoints, integrated rates, verification and failure. Comparison state is separate. | 579–837 |
+| Single-Zone solver | `serverHeat`, `coolingDemand` and `netHeatRate` evaluate the shared balance. `advanceOneStep` updates and records live state. `runModel` reruns an independent baseline for comparison after a live run finishes, even for a custom live run. | 872–915, 2367–2409, 2425–2444 |
+| Spatial solver | `spatialLaplacian` accumulates opposite contributions across common cell faces. `spatialRates` validates fields and weights, calculates total request and capacity factor, then computes the density balance. `advanceSpatialField` creates the next field. `advanceSpatialOneStep` accumulates left-endpoint energy and records the next sample. | 1102–1330, 1441–1457, 2251–2269 |
+| Spatial checks | `verifySpatialOperatorAndInitialStep` runs operator and initial-state tests on reset. `finishSpatialVerification` checks all runs for conservation, finite histories and cooling bounds. It compares both the field and energy bookkeeping to embedded references for the default uniform case. | 1332–1439, 2111–2248 |
+| Scenario comparison | `compareHeatDistributions` snapshots live state, locks controls, yields one frame before each case and calls `runFourScenario` synchronously for that case. Four 8,640-step runs preserve only each final field and aggregates. The `finally` handler restores controls, state and animation. | 1649–1905 |
+| Events and rendering | Change/input/click listeners manage controls. The resize listener redraws responsive charts and heatmaps. The last two initialisation calls set visibility and reset state. | 2310–2364, 2446–2601 |
+
+The spatial state is an array of 20 `Float64Array` rows with 30 entries each. The browser implements the [exact equations and step bound](03_Mathematical_Model_and_Theory.md) on a 30 m × 20 m insulated rectangle. It keeps the current field and copies at hours 0, 6, 12, and 24, with histories of scalar means and cooling rates. The initial 10 s reference is checked during reset. The single-zone state has a scalar current temperature and no coordinates or thermal-energy accumulator. Both modes use a 24-hour horizon with a constant workload. The notebook adds a staged workload, Monte Carlo, diffusivity sweeps and warm initial fields in verification. HTML lines 669–824, 1102–1135, 1291–1384 and 1441–1457.
+
+## Output panels and presentation
+
+- **Live metrics.** Current time, zone or spatial mean temperature, IT heat, delivered cooling, running maximum temperature and whether the cooling peak reached capacity. In 2D, the page adds current spatial range, hotspot coordinates, current capacity use and elapsed-time progress. Hotspots are zero-based (column, row) within 1e−9 K of the maximum. The text lists up to four coordinates and gives the count. HTML lines 415–452, 948–963, 1461–1513 and 1907–1939.
+- **Time charts.** Temperature (zone or spatial mean) and delivered active cooling with a dashed capacity line. The 24-hour charts plot data recorded to the current time. Cooling uses a fixed 0–65 kW thermal scale. Canvas sizes and drawing locations are based on the display size. HTML lines 538–547, 965–1100 and 1941–1959.
+- **Live heatmap.** 2D only, with metre axes, current mean/maximum/minimum, optional rack and cooling outlines, dynamically updated accessible labels and a fixed 15–35 °C colour scale whose end colours saturate outside that interval. Detailed numeric extrema are essential for interpreting runs with high hotspots. HTML lines 453–478, 729–735, 1962–2110.
+- **Four-scenario comparison.** A uniform/uniform, B localized server/uniform cooling, C uniform server/localized cooling and D localized/localized. The result uses shared final-field colour limits, geometry outlines where relevant, and a scrollable table of extrema, range, hotspot locations, cooling and capacity, energy totals, residual and status. Thermal energy is displayed in kWh by dividing J by 3,600,000. Localized cases receive an illustrative warning after passing their numerical checks. HTML lines 480–537, 1528–1778 and 1832–1867.
+- **Numerical panel.** The UI uses “validation” for numerical checks. The single-zone panel compares a recalculated default baseline with approximate notebook peaks. The 2D uniform case compares initial, one-step, checkpoint and final data with full-precision embedded values. A custom 2D run receives internal numerical checks. The panel shows PASS or CHECK, while the comparison table can also show FAIL or a localized warning. HTML lines 549–553, 1332–1384, 2111–2248 and 2389–2409.
+
+CSS uses a controls/results grid with stacked panels at ≤850 px, a single-column comparison canvas arrangement at ≤720 px and two metric columns at ≤560 px. The table can scroll horizontally inside its wrapper. The HTML uses status regions, accessible canvas labels, labelled inputs and an ARIA progressbar. A 390 px headless Chrome viewport had no page-level horizontal overflow in the tested state. Screen-reader behaviour and compatibility across browsers remain [NOT VERIFIED]. HTML lines 45–51, 109–115, 146–192, 307–319 and 328–553. [Viewport evidence](evidence/browser_responsive.json).
+
+## Error handling and recovery
+
+Range and finite checks reject invalid configuration, field or spatial rates. The spatial live animation catches failures, stops the run, disables Start and Compare and displays a reason and Reset instruction. Reset reconstructs a valid field and re-enables those actions. The comparison catches its own errors and restores the prior run in `finally`. Single-zone parameter parsing can throw for an invalid value, and its live update has no corresponding spatial-style catch. Reset and setup errors outside the spatial animation catch are also possible if callers bypass the ordinary HTML controls. HTML lines 839–865, 1138–1188, 1237–1277, 1868–1905, 2284–2307 and 2425–2485. [Recovery evidence](evidence/browser_recovery.json).

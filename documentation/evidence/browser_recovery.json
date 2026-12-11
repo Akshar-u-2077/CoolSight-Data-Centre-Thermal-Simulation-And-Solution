@@ -1,0 +1,30 @@
+{
+  "stopped": true,
+  "message": "Spatial simulation stopped. Spatial temperature field contains a non-finite value. Press Reset to restart.",
+  "recovered": true,
+  "invalidConfigRejected": true,
+  "customStatus": "Spatial numerical validation — PASS\n\nFinal temperature range 274.0020 K. Peak cooling 0.0287 kW / 45.00 kW capacity. Temperature fields remained finite.\n\nIT heat 50.00 kW. Energy residual 9.060e-6 J with a 0.05 J tolerance. Uncapped timestep limit 64.52 s. All numerical checks passed.",
+  "customVerification": {
+    "checks": {
+      "dimensions": true,
+      "initialFinite": true,
+      "serverWeightsNormalized": true,
+      "coolingWeightsNormalized": true,
+      "zeroInitialDiffusion": true,
+      "insulatedDiffusionConservation": true,
+      "timestepWithinUncappedLimit": true,
+      "totalItHeatConserved": true,
+      "coolingWithinCapacity": true,
+      "finiteThroughout": true,
+      "energyBalanceWithinTolerance": true
+    },
+    "initialLaplacianMaximum": 0,
+    "netDiffusionW": 6.38378239159465e-16,
+    "timestepLimit": 64.51612903225808,
+    "passed": true,
+    "storedEnergyJ": 499632919.8959711,
+    "energyResidualJ": 0.000009059906005859375
+  },
+  "customMaxC": 294.0651277651277,
+  "exceptions": []
+}
