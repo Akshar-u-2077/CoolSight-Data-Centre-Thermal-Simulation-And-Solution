@@ -1,0 +1,10 @@
+{
+  "name": "coolsight-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency REST API for CoolSight Web Dashboard and Expo Mobile App",
+  "scripts": {
+    "start": "node --experimental-strip-types server.mjs"
+  }
+}

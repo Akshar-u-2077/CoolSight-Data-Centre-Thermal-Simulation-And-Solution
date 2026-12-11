@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#3c7ee0" />
+  <title>CoolSight — Intelligent Data Centre Cooling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      color-scheme: light;
+      --cobalt: #1d4ed8;
+      --cobalt-dark: #1e40af;
+      --sky-top: #3777db;
+      --sky-mid: #6ca3ea;
+      --sky-soft: #b8d5f6;
+      --ice: #cce2f9;
+      --ice-light: #e5f0fc;
+      --ink: #0f1d36;
+      --muted: #4b607f;
+      --white: #ffffff;
+      --line: rgba(15, 29, 54, 0.10);
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--ice);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* Top Announcement Strip */
+    .announce {
+      background: #cce3fb;
+      color: #14325e;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      border-bottom: 1px solid rgba(20, 50, 94, 0.08);
+    }
+
+    .announce a {
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .announce-close {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: 0;
+      color: #14325e;
+      font-size: 15px;
+      cursor: pointer;
+      opacity: 0.7;
+      line-height: 1;
+    }
+
+    .announce-close:hover { opacity: 1; }
+
+    /* Sky Hero Wrapper */
+    .hero-shell {
+      position: relative;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 88%, rgba(255, 255, 255, 0.45) 0%, transparent 65%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sky-soft) 80%, var(--ice) 100%);
+      padding: 16px 20px 0;
+      overflow: hidden;
+    }
+
+    /* Floating White Navbar Bar */
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .nav {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 8px 10px 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 12px 32px -14px rgba(15, 29, 54, 0.22);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--cobalt);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand span.thin {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #243652;
+    }
+
+    .nav-links a {
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover { color: var(--cobalt); }
+
+    .nav-cta {
+      background: var(--cobalt);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 9px;
+      transition: background 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      background: var(--cobalt-dark);
+      transform: translateY(-1px);
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--cobalt);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      margin-top: 8px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 12px 28px -12px rgba(15, 29, 54, 0.25);
+    }
+
+    .mobile-drawer.open { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-drawer a { padding: 8px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .mobile-drawer a:hover { background: var(--ice-light); }
+
+    /* Hero Content */
+    .hero-center {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 64px 12px 0;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.85rem, 6.2vw, 4.95rem);
+      line-height: 1.01;
+      letter-spacing: -0.015em;
+      color: #fff;
+      text-shadow: 0 2px 24px rgba(18, 56, 128, 0.18);
+    }
+
+    .hero-sub {
+      margin: 18px auto 0;
+      max-width: 500px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 400;
+    }
+
+    .hero-buttons {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cobalt {
+      background: var(--cobalt);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      border-radius: 9px;
+      box-shadow: 0 10px 24px -10px rgba(29, 78, 216, 0.65);
+      transition: background 0.16s ease, transform 0.15s ease;
+    }
+
+    .btn-cobalt:hover { background: var(--cobalt-dark); transform: translateY(-1px); }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border-radius: 9px;
+      transition: background 0.16s ease;
+    }
+
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.4); }
+
+    .hero-chips {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .chip svg { opacity: 0.92; }
+
+    /* Seamless Hero Visual */
+    .hero-visual-wrap {
+      max-width: 820px;
+      margin: 22px auto 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 18px;
+    }
+
+    .hero-visual {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 0;
+      /* Seamlessly blend pale ice studio background into the sky gradient (no boxy rectangle edge) */
+      mix-blend-mode: multiply;
+      opacity: 0.94;
+      -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 38%, transparent 86%);
+      mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 38%, transparent 86%);
+      filter: contrast(1.06) brightness(1.02);
+    }
+
+    /* Section 2: Hexagonal Radial Diagnostic Constellation (Exact match to Image 2) */
+    .diag-section {
+      background: linear-gradient(180deg, var(--ice) 0%, #d4e6fa 100%);
+      padding: 88px 20px 76px;
+      position: relative;
+    }
+
+    .diag-stage {
+      max-width: 1080px;
+      height: 580px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .diag-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .diag-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 300px;
+      z-index: 2;
+    }
+
+    .diag-center h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+      line-height: 1.04;
+      color: var(--ink);
+    }
+
+    .diag-center p {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .diag-card {
+      position: absolute;
+      width: 224px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 14px 32px -20px rgba(15, 29, 54, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      z-index: 3;
+    }
+
+    .diag-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 38px -18px rgba(15, 29, 54, 0.30);
+    }
+
+    .diag-card-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .diag-card img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: var(--ice-light);
+    }
+
+    /* Hexagon positions */
+    .pos-top    { left: 50%; top: 10px; transform: translateX(-50%); }
+    .pos-tl     { left: 26px; top: 96px; }
+    .pos-bl     { left: 26px; bottom: 88px; }
+    .pos-bot    { left: 50%; bottom: 4px; transform: translateX(-50%); }
+    .pos-br     { right: 26px; bottom: 88px; }
+    .pos-tr     { right: 26px; top: 96px; }
+
+    .pos-top:hover, .pos-bot:hover { transform: translate(-50%, -4px); }
+
+    .diag-alert {
+      margin: 34px auto 0;
+      width: fit-content;
+      max-width: 92%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      color: #12366f;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Section 3: Editorial Feature Ledger (replaces generic 2x2 icon boxes) */
+    .cap-section {
+      background: linear-gradient(180deg, #d4e6fa 0%, #e7f1fc 100%);
+      padding: 72px 20px 88px;
+    }
+
+    .cap-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .cap-intro h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 3.6vw, 3rem);
+      color: var(--ink);
+      line-height: 1.04;
+    }
+
+    .cap-intro p {
+      margin: 12px 0 22px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 300px;
+    }
+
+    .cap-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cobalt);
+      border-bottom: 1.5px solid var(--cobalt);
+      padding-bottom: 2px;
+    }
+
+    .cap-list {
+      border-top: 1px solid rgba(15, 29, 54, 0.16);
+    }
+
+    .cap-row {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 16px;
+      padding: 20px 4px;
+      border-bottom: 1px solid rgba(15, 29, 54, 0.16);
+      align-items: baseline;
+    }
+
+    .cap-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+
+    .cap-row h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .cap-row p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: #364b6a;
+      line-height: 1.5;
+    }
+
+    /* Section 4: Crisp DCIM Telemetry Table (replaces pastel cards) */
+    .live-section {
+      background: #fff;
+      border-top: 1px solid var(--line);
+      padding: 64px 20px 72px;
+    }
+
+    .live-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .live-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .live-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 3vw, 2.5rem);
+      color: var(--ink);
+    }
+
+    .live-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.on { background: #16a34a; }
+
+    .zone-table-wrap {
+      overflow-x: auto;
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1px solid rgba(15, 29, 54, 0.14);
+    }
+
+    .zone-table {
+      width: 100%;
+      min-width: 660px;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .zone-table th {
+      text-align: left;
+      padding: 11px 12px 11px 0;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(15, 29, 54, 0.14);
+    }
+
+    .zone-table td {
+      padding: 16px 12px 16px 0;
+      border-bottom: 1px solid rgba(15, 29, 54, 0.08);
+      vertical-align: middle;
+      color: var(--ink);
+    }
+
+    .zone-table tr:last-child td { border-bottom: 0; }
+
+    .z-unit {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      display: block;
+    }
+
+    .z-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .z-num {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .z-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .z-state i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #94a3b8;
+    }
+
+    .z-state.headroom i { background: #16a34a; }
+    .z-state.watch i { background: #d97706; }
+    .z-state.warning i, .z-state.critical i { background: #dc2626; }
+
+    .z-action {
+      font-size: 13px;
+      font-weight: 500;
+      color: #243652;
+    }
+
+    .z-action.warm { color: #15803d; font-weight: 600; }
+
+    /* Footer */
+    footer {
+      background: #0f2140;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 32px 20px;
+      font-size: 12.5px;
+    }
+
+    .foot-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .foot-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .foot-links a:hover { color: #fff; text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .diag-stage {
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .diag-lines { display: none; }
+      .diag-center {
+        position: static;
+        transform: none;
+        grid-column: 1 / -1;
+        width: auto;
+        margin-bottom: 12px;
+      }
+      .diag-card, .pos-top, .pos-tl, .pos-bl, .pos-bot, .pos-br, .pos-tr {
+        position: static;
+        transform: none;
+        width: 100%;
+      }
+      .pos-top:hover, .pos-bot:hover { transform: translateY(-3px); }
+      .cap-wrap { grid-template-columns: 1fr; gap: 28px; }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links, .nav-cta { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .hero-center { padding-top: 42px; }
+      .diag-stage { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Thin Announcement Bar -->
+  <div class="announce" id="announceBar">
+    <span>CoolSight v1.0 · Live Hugging Face HVAC replay &amp; Expo SDK 58 connected.</span>
+    <a href="/simulator">Open Simulator</a>
+    <button class="announce-close" aria-label="Dismiss" onclick="document.getElementById('announceBar').remove()">×</button>
+  </div>
+
+  <!-- Sky-Blue Editorial Hero -->
+  <section class="hero-shell">
+    <div class="nav-wrap">
+      <header class="nav">
+        <a href="/" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+            </svg>
+          </span>
+          <span>COOL<span class="thin">SIGHT</span></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#diagnostics">Diagnostics</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#live">Live Feed</a>
+          <a href="/simulator">Simulator</a>
+        </nav>
+
+        <a href="/simulator" class="nav-cta">Open Simulator</a>
+
+        <button class="mobile-toggle" aria-label="Menu" onclick="document.getElementById('mDrawer').classList.toggle('open')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="mobile-drawer" id="mDrawer">
+        <a href="#diagnostics">Diagnostics</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#live">Live Feed</a>
+        <a href="/simulator">Open Simulator →</a>
+      </div>
+    </div>
+
+    <div class="hero-center">
+      <h1 class="hero-title">Smarter Cooling Control<br />for Every Server Rack</h1>
+      <p class="hero-sub">
+        Spot overcooled zones and approaching hotspots 30 minutes early—so operators only raise
+        setpoints inside verified safety margins.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="/simulator" class="btn-cobalt">Open Simulator</a>
+        <a href="#live" class="btn-glass">View Live Feed</a>
+      </div>
+
+      <div class="hero-chips">
+        <span class="chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          15–30 min Forecast
+        </span>
+        <span class="chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>
+          5 Safety Gates
+        </span>
+        <span class="chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg>
+          Hugging Face Data
+        </span>
+        <span class="chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          Expo Connected
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-visual-wrap">
+      <img
+        src="/assets/diag-airflow.jpg"
+        alt="Precision data centre cooling blade unit"
+        class="hero-visual"
+      />
+    </div>
+  </section>
+
+  <!-- Hexagonal Diagnostic Constellation (Directly matching Reference 2) -->
+  <section id="diagnostics" class="diag-section">
+    <div class="diag-stage">
+      <!-- Delicate dashed SVG connector ring -->
+      <svg class="diag-lines" viewBox="0 0 1080 580" preserveAspectRatio="none" aria-hidden="true">
+        <polygon
+          points="540,76 138,162 138,426 540,512 942,426 942,162"
+          fill="none"
+          stroke="rgba(37, 99, 235, 0.28)"
+          stroke-width="1.5"
+          stroke-dasharray="5 6"
+        />
+      </svg>
+
+      <div class="diag-center">
+        <h2>Why Your Hall<br />Overcools</h2>
+        <p>Short thermal diagnostic checklist</p>
+      </div>
+
+      <article class="diag-card pos-top">
+        <div class="diag-card-label">Cold zones wasting power</div>
+        <img src="/assets/chiller-plant.jpg" alt="Industrial chiller plant" />
+      </article>
+
+      <article class="diag-card pos-tl">
+        <div class="diag-card-label">Unseen rack hotspots</div>
+        <img src="/assets/rack-heatsink.jpg" alt="1U server rack cooling fan and heatsink" />
+      </article>
+
+      <article class="diag-card pos-bl">
+        <div class="diag-card-label">Airflow drop at cold aisle</div>
+        <img src="/assets/cold-aisle.jpg" alt="Data centre cold aisle" />
+      </article>
+
+      <article class="diag-card pos-bot">
+        <div class="diag-card-label">Cooling bill creeping up</div>
+        <img src="/assets/chiller-units.jpg" alt="Rooftop HVAC cooling units" />
+      </article>
+
+      <article class="diag-card pos-br">
+        <div class="diag-card-label">GPU rows running hot</div>
+        <img src="/assets/cooling-fan.jpg" alt="High-load GPU cooling fans" />
+      </article>
+
+      <article class="diag-card pos-tr">
+        <div class="diag-card-label">Stale or offline sensors</div>
+        <img src="/assets/pressure-gauge.jpg" alt="Industrial instrument pressure gauge" />
+      </article>
+    </div>
+
+    <div class="diag-alert">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      If any of these appear, verify zone safety headroom before raising setpoints
+    </div>
+  </section>
+
+  <!-- Editorial Feature Ledger -->
+  <section id="capabilities" class="cap-section">
+    <div class="cap-wrap">
+      <div class="cap-intro">
+        <h2>What CoolSight<br />Monitors</h2>
+        <p>Four focused modules built around the operator workflow—readable in seconds during a live shift.</p>
+        <a href="/simulator" class="cap-link">Launch Simulator →</a>
+      </div>
+
+      <div class="cap-list">
+        <div class="cap-row">
+          <span class="cap-num">01</span>
+          <div>
+            <h3>2D Spatial Thermal Simulator</h3>
+            <p>Single-zone and 30 × 20 grid modeling for uniform vs. localized rack heat and cooling placement.</p>
+          </div>
+        </div>
+        <div class="cap-row">
+          <span class="cap-num">02</span>
+          <div>
+            <h3>Explainable 30-Min Forecast</h3>
+            <p>Per-rack inlet trend projection adjusted by IT load and airflow drop, with plain-language drivers.</p>
+          </div>
+        </div>
+        <div class="cap-row">
+          <span class="cap-num">03</span>
+          <div>
+            <h3>5-Rule Safety Gate</h3>
+            <p>One hot rack or stale sensor blocks warmer setpoints across the entire zone—no false all-clears.</p>
+          </div>
+        </div>
+        <div class="cap-row">
+          <span class="cap-num">04</span>
+          <div>
+            <h3>Audit Log &amp; Expo Companion</h3>
+            <p>Approve or reject recommendations from desktop or mobile with full local CSV decision history.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Crisp DCIM Telemetry Table -->
+  <section id="live" class="live-section">
+    <div class="live-wrap">
+      <div class="live-head">
+        <h2>Live Zone Status</h2>
+        <span class="live-meta">
+          <span class="dot" id="liveDot"></span>
+          <span id="liveText">Connecting to /api/state…</span>
+        </span>
+      </div>
+
+      <div class="zone-table-wrap">
+        <table class="zone-table" aria-label="Live zone cooling status">
+          <thead>
+            <tr>
+              <th>Cooling Unit</th>
+              <th>Peak Inlet</th>
+              <th>Setpoint</th>
+              <th>State</th>
+              <th>Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody id="zoneRows">
+            <tr>
+              <td colspan="5" class="z-sub">Reading local telemetry API…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <div><strong>CoolSight</strong> · Intelligent Cooling Monitor for Data Centres</div>
+      <div class="foot-links">
+        <a href="/simulator">Thermal Simulator</a>
+        <a href="/api/state">/api/state</a>
+        <a href="/api/audit/export.csv">Audit CSV</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    async function refreshLive() {
+      const dot = document.getElementById("liveDot");
+      const text = document.getElementById("liveText");
+      const rows = document.getElementById("zoneRows");
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        dot.classList.add("on");
+        text.textContent = `TICK ${data.tick + 1}/${data.totalTicks} · /api/state`;
+        rows.innerHTML = data.zones.map(z => {
+          const isWarm = z.recommendation?.direction === "warm";
+          return `
+            <tr>
+              <td>
+                <span class="z-unit">${z.zone.coolingUnitId}</span>
+                <span class="z-sub">${z.zone.name}</span>
+              </td>
+              <td class="z-num">${z.maxInletTempC.toFixed(1)} °C</td>
+              <td class="z-num">${z.currentSetpointC.toFixed(1)} °C</td>
+              <td><span class="z-state ${z.status}"><i></i>${z.status}</span></td>
+              <td class="z-action ${isWarm ? "warm" : ""}">${z.recommendation?.headline || "Monitoring"}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch {
+        dot.classList.remove("on");
+        text.textContent = "API Offline — run npm --prefix apps/api start";
+      }
+    }
+    refreshLive();
+    setInterval(refreshLive, 5000);
+  </script>
+</body>
+</html>

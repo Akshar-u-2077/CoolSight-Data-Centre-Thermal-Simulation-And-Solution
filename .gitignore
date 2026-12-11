@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+apps/mobile/node_modules/
+apps/web/node_modules/
+apps/api/node_modules/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+dist/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Runtime local store
+apps/api/store.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+
+# External / reference repos
+reference/
