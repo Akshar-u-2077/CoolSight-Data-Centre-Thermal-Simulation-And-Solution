@@ -97,6 +97,9 @@ export interface ZoneRecommendation {
   blockingRackIds: string[];
   estimatedSavingLabel: 'None' | 'Small saving' | 'Medium saving' | 'Extra cooling';
   estimatedSavingKwhPerDay: number | null;
+  fanStopped?: boolean;
+  stoppedFanLabel?: string | null;
+  controllerActions?: string[];
   rules: SafetyRuleCheck[];
 }
 
@@ -126,6 +129,8 @@ export interface ZoneSnapshot {
   totalPowerKw: number;
   avgAirflowPct: number | null;
   staleCount: number;
+  fanStopped: boolean;
+  stoppedFanLabel: string | null;
   racks: RackAssessment[];
   recommendation: ZoneRecommendation;
 }
@@ -140,6 +145,7 @@ export interface HallState {
   hvacPowerKw: number;
   config: SiteConfig;
   staleSimulatedRackIds: string[];
+  stoppedFanZoneIds: string[];
   zones: ZoneSnapshot[];
   watchList: RackAssessment[];
   auditLog: AuditEntry[];
@@ -150,6 +156,7 @@ export interface HallState {
     warningCount: number;
     criticalCount: number;
     staleCount: number;
+    stoppedFanCount: number;
     acceptedCount: number;
     rejectedCount: number;
     adjustedCount: number;

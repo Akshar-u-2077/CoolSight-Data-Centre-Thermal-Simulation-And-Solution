@@ -103,6 +103,9 @@ export function assessRack(
   if (latest.airflowPct === null) {
     flags.push('Airflow sensor unavailable');
   }
+  if (latest.fanSpeedPct !== null && latest.fanSpeedPct !== undefined && latest.fanSpeedPct <= 0) {
+    flags.push('Cooling fan stopped (0% RPM)');
+  }
 
   let status: RackStatus = 'headroom';
   let statusLabel = 'Headroom';
@@ -137,14 +140,65 @@ export function assessRack(
   };
 }
 
+function adjacentCoolingUnits(zoneId: string): string {
+  if (zoneId === 'zone-a') return 'CRAH-B1';
+  if (zoneId === 'zone-b') return 'CRAH-A1 & CRAH-C1';
+  return 'CRAH-B1';
+}
+
+function buildStoppedFanActions(
+  zone: ZoneMeta,
+  currentSetpointC: number,
+  suggestedSetpointC: number,
+  assessments: RackAssessment[],
+  config: SiteConfig
+): string[] {
+  const hottest = assessments.reduce((a, b) => (b.reading.inletTempC > a.reading.inletTempC ? b : a), assessments[0]);
+  const neighbors = adjacentCoolingUnits(zone.id);
+  const actions: string[] = [
+    `Ramp remaining healthy fans on ${zone.coolingUnitId} to 100% speed to compensate for lost airflow and static pressure.`,
+  ];
+
+  if (suggestedSetpointC < currentSetpointC) {
+    actions.push(
+      `Lower ${zone.coolingUnitId} supply setpoint from ${currentSetpointC.toFixed(1)}°C to ${suggestedSetpointC.toFixed(1)}°C to build immediate thermal headroom.`
+    );
+  } else {
+    actions.push(
+      `Hold ${zone.coolingUnitId} at minimum ${currentSetpointC.toFixed(1)}°C setpoint and block all energy-saving warming steps.`
+    );
+  }
+
+  actions.push(
+    `Request cross-aisle airflow support from adjacent unit (${neighbors}) and verify cold-aisle containment pressure.`
+  );
+
+  if (hottest.reading.inletTempC >= config.warningTempC || hottest.forecast.temp30mC >= config.warningTempC) {
+    actions.push(
+      `Throttle or live-migrate non-critical workload off rack ${hottest.rack.id} (${hottest.reading.inletTempC.toFixed(1)}°C inlet, 30m forecast ${hottest.forecast.temp30mC.toFixed(1)}°C).`
+    );
+  } else {
+    actions.push(
+      `Place rack ${hottest.rack.id} (${hottest.reading.inletTempC.toFixed(1)}°C) on watch and cap burst compute jobs until fan redundancy is restored.`
+    );
+  }
+
+  actions.push(
+    `Dispatch facility technician to inspect and replace the stopped fan on ${zone.coolingUnitId} before clearing fault.`
+  );
+  return actions;
+}
+
 /**
- * Evaluate all 5 safety rules from PRD §6.4 for a zone before offering a setpoint change.
+ * Evaluate all 6 safety rules (5 PRD §6.4 rules + cooling fan operational check) before offering a setpoint change.
  */
 export function buildZoneRecommendation(
   zone: ZoneMeta,
   currentSetpointC: number,
   assessments: RackAssessment[],
-  config: SiteConfig
+  config: SiteConfig,
+  fanStopped = false,
+  stoppedFanLabel: string | null = null
 ): ZoneRecommendation {
   const stepC = Math.min(config.maxStepC, 1.0);
   const hotNow = assessments.filter((r) => r.status === 'warning' || r.status === 'critical');
@@ -163,6 +217,7 @@ export function buildZoneRecommendation(
   const rule3Pass = staleRacks.length === 0;
   const rule4Pass = stepC <= config.maxStepC;
   const rule5Triggered = criticalNow.length > 0;
+  const rule6Pass = !fanStopped;
 
   const rules: SafetyRuleCheck[] = [
     {
@@ -203,7 +258,59 @@ export function buildZoneRecommendation(
         ? `Critical rack(s): ${criticalNow.map((r) => `${r.rack.id} (${r.reading.inletTempC}°C)`).join(', ')}. Lower setpoint instead.`
         : 'No critical racks present.',
     },
+    {
+      id: 6,
+      label: 'All cooling fans operational',
+      passed: rule6Pass,
+      detail: rule6Pass
+        ? `All fans on ${zone.coolingUnitId} running normally.`
+        : `Fan stopped (${stoppedFanLabel || `${zone.coolingUnitId} Fan #1`}) — warming blocked; defensive cooling active.`,
+    },
   ];
+
+  // Case F: Stopped cooling fan -> defensive cooling + controller action checklist
+  if (fanStopped) {
+    const suggested = round1(Math.max(16.0, currentSetpointC - stepC));
+    const canCool = suggested < round1(currentSetpointC);
+    const maxCurrent = Math.max(...assessments.map((r) => r.reading.inletTempC));
+    const hottest = assessments.reduce((a, b) => (b.reading.inletTempC > a.reading.inletTempC ? b : a), assessments[0]);
+    const fanName = stoppedFanLabel || `${zone.coolingUnitId} Fan #1`;
+    const controllerActions = buildStoppedFanActions(zone, currentSetpointC, suggested, assessments, config);
+    const blocking = Array.from(new Set([
+      hottest.rack.id,
+      ...hotNow.map((r) => r.rack.id),
+      ...forecastBreachers.map((b) => b.id),
+      ...staleRacks.map((r) => r.rack.id),
+    ]));
+    const staleNote = staleRacks.length
+      ? ` Note: stale sensor on ${staleRacks.map((r) => r.rack.id).join(', ')} — verify readings physically.`
+      : '';
+
+    return {
+      zoneId: zone.id,
+      zoneName: zone.name,
+      coolingUnitId: zone.coolingUnitId,
+      currentSetpointC: round1(currentSetpointC),
+      suggestedSetpointC: suggested,
+      stepC: canCool ? round1(suggested - round1(currentSetpointC)) : 0,
+      direction: canCool ? 'cool' : 'hold',
+      canProceed: canCool,
+      headline: canCool
+        ? `Fan stopped (${fanName}) — lower ${zone.coolingUnitId} to ${suggested.toFixed(1)}°C & boost remaining fans`
+        : `Fan stopped (${fanName}) — hold ${zone.coolingUnitId} at ${currentSetpointC.toFixed(1)}°C & shift load`,
+      reason: `${fanName} stopped; airflow redundancy lost (peak rack ${hottest.rack.id} at ${hottest.reading.inletTempC.toFixed(1)}°C). Ramp healthy fans to 100% and apply defensive cooling.${staleNote}`,
+      safetyMarginC: round2(config.warningTempC - maxCurrent),
+      projectedMaxTempC: round2(maxProjectedAfterWarm - (canCool ? 2 * stepC * config.coolingPenaltyPerC : 0)),
+      protectedRackIds: assessments.map((r) => r.rack.id),
+      blockingRackIds: blocking,
+      estimatedSavingLabel: canCool ? 'Extra cooling' : 'None',
+      estimatedSavingKwhPerDay: canCool ? round1(-config.savingsKwPerC * stepC * 24) : 0,
+      fanStopped: true,
+      stoppedFanLabel: fanName,
+      controllerActions,
+      rules,
+    };
+  }
 
   // Case A: Critical rack -> recommend cooler setpoint
   if (rule5Triggered) {
@@ -226,12 +333,15 @@ export function buildZoneRecommendation(
       blockingRackIds: criticalNow.map((r) => r.rack.id),
       estimatedSavingLabel: 'Extra cooling',
       estimatedSavingKwhPerDay: round1(-config.savingsKwPerC * stepC * 24),
+      fanStopped: false,
+      stoppedFanLabel: null,
+      controllerActions: [],
       rules,
     };
   }
 
   // Case B: All safety rules pass -> safe to warm setpoint and save energy!
-  if (rule1Pass && rule2Pass && rule3Pass && rule4Pass) {
+  if (rule1Pass && rule2Pass && rule3Pass && rule4Pass && rule6Pass) {
     const suggested = round1(Math.min(26.0, currentSetpointC + stepC));
     const marginAfter = round2(config.warningTempC - maxProjectedAfterWarm);
     const savingKwhDay = round1(config.savingsKwPerC * stepC * 24);
@@ -296,7 +406,8 @@ export function buildZoneSnapshot(
   historyByRack: Map<string, TelemetryReading[]>,
   nowSimTimestamp: number,
   config: SiteConfig,
-  staleSimulatedRackIds: Set<string>
+  staleSimulatedRackIds: Set<string>,
+  stoppedFanZoneIds: Set<string> = new Set()
 ): ZoneSnapshot {
   const assessments = rackMetas
     .filter((r) => r.zoneId === zone.id)
@@ -311,6 +422,16 @@ export function buildZoneSnapshot(
       )
     );
 
+  const telemetryStoppedRack = assessments.find(
+    (r) => r.reading.fanSpeedPct !== null && r.reading.fanSpeedPct !== undefined && r.reading.fanSpeedPct <= 0
+  );
+  const fanStopped = stoppedFanZoneIds.has(zone.id) || Boolean(telemetryStoppedRack);
+  const stoppedFanLabel = fanStopped
+    ? telemetryStoppedRack
+      ? `${zone.coolingUnitId} (${telemetryStoppedRack.rack.id} Fan)`
+      : `${zone.coolingUnitId} Fan #1`
+    : null;
+
   const statusPriority: Record<RackStatus, number> = {
     critical: 4,
     warning: 3,
@@ -318,7 +439,9 @@ export function buildZoneSnapshot(
     watch: 1,
     headroom: 0,
   };
-  const worst = assessments.reduce((acc, r) => (statusPriority[r.status] > statusPriority[acc.status] ? r : acc), assessments[0]);
+  let worst = assessments.reduce((acc, r) => (statusPriority[r.status] > statusPriority[acc.status] ? r : acc), assessments[0]);
+  const zoneStatus: RackStatus =
+    fanStopped && statusPriority[worst.status] < statusPriority.watch ? 'watch' : worst.status;
 
   const airflowValues = assessments.map((r) => r.reading.airflowPct).filter((v): v is number => v !== null);
   const avgAirflowPct = airflowValues.length
@@ -328,13 +451,15 @@ export function buildZoneSnapshot(
   return {
     zone,
     currentSetpointC: round1(currentSetpointC),
-    status: worst.status,
+    status: zoneStatus,
     avgInletTempC: round2(assessments.reduce((a, r) => a + r.reading.inletTempC, 0) / assessments.length),
     maxInletTempC: Math.max(...assessments.map((r) => r.reading.inletTempC)),
     totalPowerKw: round2(assessments.reduce((a, r) => a + r.reading.itPowerKw, 0)),
     avgAirflowPct,
     staleCount: assessments.filter((r) => r.isStale).length,
+    fanStopped,
+    stoppedFanLabel,
     racks: assessments,
-    recommendation: buildZoneRecommendation(zone, currentSetpointC, assessments, config),
+    recommendation: buildZoneRecommendation(zone, currentSetpointC, assessments, config, fanStopped, stoppedFanLabel),
   };
 }

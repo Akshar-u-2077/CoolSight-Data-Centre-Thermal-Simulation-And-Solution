@@ -22,6 +22,7 @@ const DEFAULT_PERSISTED = {
   config: { ...DEFAULT_SITE_CONFIG },
   setpoints: Object.fromEntries(telemetry.zones.map((z) => [z.id, z.baseSetpointC])),
   staleSimulatedRackIds: [],
+  stoppedFanZoneIds: [],
   auditLog: [],
   ingestedOverrides: {}, // rackId -> TelemetryReading[]
 };
@@ -74,6 +75,25 @@ function getCurrentHallState() {
   }
 
   const staleSet = new Set(store.staleSimulatedRackIds);
+  const stoppedFanSet = new Set(store.stoppedFanZoneIds || []);
+  for (const rack of telemetry.racks) {
+    if (stoppedFanSet.has(rack.zoneId)) {
+      const latest = latestByRack.get(rack.id);
+      if (latest) {
+        const degraded = {
+          ...latest,
+          fanSpeedPct: 0,
+          airflowPct: latest.airflowPct !== null ? Math.round(latest.airflowPct * 0.7 * 10) / 10 : null,
+        };
+        latestByRack.set(rack.id, degraded);
+        const hist = historyByRack.get(rack.id) || [];
+        if (hist.length > 0) {
+          historyByRack.set(rack.id, [...hist.slice(0, -1), degraded]);
+        }
+      }
+    }
+  }
+
   const zones = telemetry.zones.map((z) =>
     buildZoneSnapshot(
       z,
@@ -83,7 +103,8 @@ function getCurrentHallState() {
       historyByRack,
       nowSimTs,
       store.config,
-      staleSet
+      staleSet,
+      stoppedFanSet
     )
   );
 
@@ -113,6 +134,7 @@ function getCurrentHallState() {
     hvacPowerKw: currentFrame.hvacPowerKw,
     config: store.config,
     staleSimulatedRackIds: store.staleSimulatedRackIds,
+    stoppedFanZoneIds: store.stoppedFanZoneIds || [],
     zones,
     watchList,
     auditLog: [...store.auditLog].reverse().slice(0, 50),
@@ -123,6 +145,7 @@ function getCurrentHallState() {
       warningCount: allRacks.filter((r) => r.status === 'warning').length,
       criticalCount: allRacks.filter((r) => r.status === 'critical').length,
       staleCount: allRacks.filter((r) => r.status === 'stale').length,
+      stoppedFanCount: zones.filter((z) => z.fanStopped).length,
       acceptedCount: accepted.length,
       rejectedCount: rejected.length,
       adjustedCount: adjusted.length,
@@ -362,6 +385,23 @@ const server = http.createServer(async (req, res) => {
         store.staleSimulatedRackIds.splice(idx, 1);
       } else {
         store.staleSimulatedRackIds.push(rackId);
+      }
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/replay/toggle-fan-stop') {
+      const body = await readBody(req);
+      const zoneId = String(body.zoneId || 'zone-b');
+      if (!telemetry.zones.some((z) => z.id === zoneId)) {
+        return sendJson(res, 404, { error: `Unknown zoneId: ${zoneId}` });
+      }
+      if (!Array.isArray(store.stoppedFanZoneIds)) store.stoppedFanZoneIds = [];
+      const idx = store.stoppedFanZoneIds.indexOf(zoneId);
+      if (idx >= 0) {
+        store.stoppedFanZoneIds.splice(idx, 1);
+      } else {
+        store.stoppedFanZoneIds.push(zoneId);
       }
       saveStore();
       return sendJson(res, 200, getCurrentHallState());

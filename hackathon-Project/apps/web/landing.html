@@ -630,6 +630,166 @@
     }
 
     .z-action.warm { color: #15803d; font-weight: 600; }
+    .z-action.cool { color: #b91c1c; font-weight: 600; }
+
+    .fan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .fan-badge.ok {
+      background: #ecfdf5;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .fan-badge.fault {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .fan-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 29, 54, 0.12);
+      border-radius: 10px;
+    }
+
+    .fan-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fan-toolbar label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .fan-select {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f8fbff;
+      border: 1px solid rgba(15, 29, 54, 0.18);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+
+    .fan-btn {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 7px 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .fan-btn.danger {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .fan-btn.danger:hover { background: #b91c1c; }
+
+    .fan-btn.primary {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .fan-btn.primary:hover { background: #1e40af; }
+
+    .fan-btn.ghost {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: rgba(15, 29, 54, 0.2);
+    }
+    .fan-btn.ghost:hover { background: #f1f5f9; }
+
+    .fan-advisor {
+      margin-top: 18px;
+    }
+
+    .fan-advisor-idle {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(15, 29, 54, 0.18);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .fan-alert-card {
+      background: #fff7f7;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 12px;
+    }
+
+    .fan-alert-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .fan-alert-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #991b1b;
+    }
+
+    .fan-alert-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #7f1d1d;
+    }
+
+    .fan-alert-reason {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #450a0a;
+    }
+
+    .fan-actions-list {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .fan-alert-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
 
     /* Footer */
     footer {
@@ -754,7 +914,7 @@
         </span>
         <span class="chip">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>
-          5 Safety Gates
+          6 Safety Gates
         </span>
         <span class="chip">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg>
@@ -859,8 +1019,8 @@
         <div class="cap-row">
           <span class="cap-num">03</span>
           <div>
-            <h3>5-Rule Safety Gate</h3>
-            <p>One hot rack or stale sensor blocks warmer setpoints across the entire zone—no false all-clears.</p>
+            <h3>6-Rule Safety Gate &amp; Fan Fault Protection</h3>
+            <p>One hot rack, stale sensor, or stopped cooling fan blocks warmer setpoints across the entire zone—and recommends immediate controller compensation.</p>
           </div>
         </div>
         <div class="cap-row">
@@ -885,11 +1045,28 @@
         </span>
       </div>
 
+      <div class="fan-toolbar" aria-label="Cooling fan fault simulator">
+        <div class="fan-toolbar-group">
+          <label for="fanZoneSelect">Cooling Fan Fault Test</label>
+          <select id="fanZoneSelect" class="fan-select">
+            <option value="zone-a">CRAH-A1 · Zone A</option>
+            <option value="zone-b" selected>CRAH-B1 · Zone B</option>
+            <option value="zone-c">CRAH-C1 · Zone C</option>
+          </select>
+          <button type="button" id="toggleFanStopBtn" class="fan-btn danger">Simulate 1 Fan Stopped</button>
+        </div>
+        <div class="fan-toolbar-group">
+          <button type="button" id="stepTickBtn" class="fan-btn ghost">Step Tick +1</button>
+          <button type="button" id="resetReplayBtn" class="fan-btn ghost">Reset</button>
+        </div>
+      </div>
+
       <div class="zone-table-wrap">
         <table class="zone-table" aria-label="Live zone cooling status">
           <thead>
             <tr>
               <th>Cooling Unit</th>
+              <th>Fan Health</th>
               <th>Peak Inlet</th>
               <th>Setpoint</th>
               <th>State</th>
@@ -898,10 +1075,14 @@
           </thead>
           <tbody id="zoneRows">
             <tr>
-              <td colspan="5" class="z-sub">Reading local telemetry API…</td>
+              <td colspan="6" class="z-sub">Reading local telemetry API…</td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div id="fanAdvisor" class="fan-advisor" aria-live="polite">
+        <div class="fan-advisor-idle">Connecting to controller advisor…</div>
       </div>
     </div>
   </section>
@@ -918,36 +1099,153 @@
   </footer>
 
   <script>
-    async function refreshLive() {
+    let latestHallData = null;
+
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderHallState(data) {
+      latestHallData = data;
       const dot = document.getElementById("liveDot");
       const text = document.getElementById("liveText");
       const rows = document.getElementById("zoneRows");
+      const advisor = document.getElementById("fanAdvisor");
+      const zoneSelect = document.getElementById("fanZoneSelect");
+      const toggleBtn = document.getElementById("toggleFanStopBtn");
+
+      dot.classList.add("on");
+      const stoppedCount = data.summary?.stoppedFanCount || 0;
+      text.textContent = `TICK ${data.tick + 1}/${data.totalTicks} · ${stoppedCount ? `${stoppedCount} FAN FAULT` : "ALL FANS OK"} · /api/state`;
+
+      const selectedZoneId = zoneSelect.value;
+      const selectedStopped = (data.stoppedFanZoneIds || []).includes(selectedZoneId);
+      toggleBtn.textContent = selectedStopped ? "Restore Stopped Fan" : "Simulate 1 Fan Stopped";
+      toggleBtn.className = selectedStopped ? "fan-btn primary" : "fan-btn danger";
+
+      rows.innerHTML = data.zones.map(z => {
+        const isWarm = z.recommendation?.direction === "warm";
+        const isCool = z.recommendation?.direction === "cool";
+        const fanHtml = z.fanStopped
+          ? `<span class="fan-badge fault">1 Fan Stopped</span>`
+          : `<span class="fan-badge ok">All Fans OK</span>`;
+        return `
+          <tr>
+            <td>
+              <span class="z-unit">${esc(z.zone.coolingUnitId)}</span>
+              <span class="z-sub">${esc(z.zone.name)}</span>
+            </td>
+            <td>${fanHtml}</td>
+            <td class="z-num">${z.maxInletTempC.toFixed(1)} °C</td>
+            <td class="z-num">${z.currentSetpointC.toFixed(1)} °C</td>
+            <td><span class="z-state ${esc(z.status)}"><i></i>${esc(z.status)}</span></td>
+            <td class="z-action ${isWarm ? "warm" : isCool ? "cool" : ""}">${esc(z.recommendation?.headline || "Monitoring")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const faultedZones = data.zones.filter(z => z.fanStopped);
+      if (!faultedZones.length) {
+        advisor.innerHTML = `
+          <div class="fan-advisor-idle">
+            All cooling fans are operational. Select a cooling unit above and click <strong>Simulate 1 Fan Stopped</strong> to see controller safety overrides and recovery recommendations.
+          </div>
+        `;
+      } else {
+        advisor.innerHTML = faultedZones.map(z => {
+          const rec = z.recommendation;
+          const actions = (rec.controllerActions || []).map(step => `<li>${esc(step)}</li>`).join("");
+          const zoneIdAttr = esc(z.zone.id);
+          const applyBtn = rec.canProceed && rec.direction === "cool"
+            ? `<button type="button" class="fan-btn primary" onclick="applyControllerSetpoint('${zoneIdAttr}')">Apply Setpoint Compensation (${rec.suggestedSetpointC.toFixed(1)} °C)</button>`
+            : `<span class="fan-alert-meta">Setpoint already at minimum or held; follow load &amp; airflow steps above.</span>`;
+          return `
+            <div class="fan-alert-card">
+              <div class="fan-alert-head">
+                <div class="fan-alert-title">Controller Recommendations · ${esc(z.stoppedFanLabel || z.zone.coolingUnitId)} Stopped</div>
+                <div class="fan-alert-meta">Peak ${z.maxInletTempC.toFixed(1)} °C · Setpoint ${z.currentSetpointC.toFixed(1)} °C · Avg Airflow ${z.avgAirflowPct !== null ? z.avgAirflowPct.toFixed(1) + "%" : "N/A"}</div>
+              </div>
+              <p class="fan-alert-reason">${esc(rec.reason)}</p>
+              <ol class="fan-actions-list">${actions}</ol>
+              <div class="fan-alert-footer">
+                ${applyBtn}
+                <button type="button" class="fan-btn ghost" onclick="toggleFanStop('${zoneIdAttr}')">Restore Fan</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function showApiError(message) {
+      const dot = document.getElementById("liveDot");
+      const text = document.getElementById("liveText");
+      dot.classList.remove("on");
+      text.textContent = message;
+    }
+
+    async function postJson(url, body) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `HTTP ${res.status}`);
+        }
+        return await res.json();
+      } catch (err) {
+        showApiError(`API error (${err.message || "offline"}) — run npm --prefix apps/api start`);
+        return null;
+      }
+    }
+
+    async function refreshLive() {
       try {
         const res = await fetch("/api/state");
         if (!res.ok) throw new Error();
         const data = await res.json();
-        dot.classList.add("on");
-        text.textContent = `TICK ${data.tick + 1}/${data.totalTicks} · /api/state`;
-        rows.innerHTML = data.zones.map(z => {
-          const isWarm = z.recommendation?.direction === "warm";
-          return `
-            <tr>
-              <td>
-                <span class="z-unit">${z.zone.coolingUnitId}</span>
-                <span class="z-sub">${z.zone.name}</span>
-              </td>
-              <td class="z-num">${z.maxInletTempC.toFixed(1)} °C</td>
-              <td class="z-num">${z.currentSetpointC.toFixed(1)} °C</td>
-              <td><span class="z-state ${z.status}"><i></i>${z.status}</span></td>
-              <td class="z-action ${isWarm ? "warm" : ""}">${z.recommendation?.headline || "Monitoring"}</td>
-            </tr>
-          `;
-        }).join("");
+        renderHallState(data);
       } catch {
-        dot.classList.remove("on");
-        text.textContent = "API Offline — run npm --prefix apps/api start";
+        showApiError("API Offline — run npm --prefix apps/api start");
       }
     }
+
+    async function toggleFanStop(zoneId) {
+      const target = zoneId || document.getElementById("fanZoneSelect").value;
+      const state = await postJson("/api/replay/toggle-fan-stop", { zoneId: target });
+      if (state) renderHallState(state);
+    }
+
+    async function applyControllerSetpoint(zoneId) {
+      const payload = await postJson(`/api/recommendations/${encodeURIComponent(zoneId)}/decision`, {
+        action: "accept",
+        operator: "Web Controller",
+        note: "Applied defensive cooling compensation after stopped fan fault",
+      });
+      if (payload?.state) renderHallState(payload.state);
+    }
+
+    document.getElementById("fanZoneSelect").addEventListener("change", () => {
+      if (latestHallData) renderHallState(latestHallData);
+    });
+    document.getElementById("toggleFanStopBtn").addEventListener("click", () => toggleFanStop());
+    document.getElementById("stepTickBtn").addEventListener("click", async () => {
+      const state = await postJson("/api/replay/step", { delta: 1 });
+      if (state) renderHallState(state);
+    });
+    document.getElementById("resetReplayBtn").addEventListener("click", async () => {
+      const state = await postJson("/api/replay/reset");
+      if (state) renderHallState(state);
+    });
+
     refreshLive();
     setInterval(refreshLive, 5000);
   </script>
