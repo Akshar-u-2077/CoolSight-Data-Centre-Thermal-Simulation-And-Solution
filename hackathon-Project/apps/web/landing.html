@@ -631,6 +631,101 @@
 
     .z-action.warm { color: #15803d; font-weight: 600; }
 
+    .fan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .fan-badge.healthy { background: #dcfce7; color: #166534; }
+    .fan-badge.degrading, .fan-badge.pre_warning { background: #fef3c7; color: #92400e; }
+    .fan-badge.damaged, .fan-badge.damaged_compensating { background: #fee2e2; color: #991b1b; }
+    .fan-badge.boosted { background: #dbeafe; color: #1e40af; }
+
+    .fan-panel {
+      margin-top: 26px;
+      padding: 18px;
+      border: 1px solid rgba(15, 29, 54, 0.12);
+      border-radius: 14px;
+      background: #f8fbff;
+    }
+    .fan-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .fan-panel-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .fan-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .fan-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 29, 54, 0.18);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fan-btn:hover { background: var(--ice-light); }
+    .fan-btn.warn { border-color: #d97706; color: #92400e; }
+    .fan-btn.danger { border-color: #dc2626; color: #991b1b; }
+    .fan-btn.ok { border-color: #15803d; background: #15803d; color: #fff; }
+    .fan-banner {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 29, 54, 0.10);
+      background: #fff;
+      font-size: 13px;
+      color: #243652;
+    }
+    .fan-banner.damaged { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; font-weight: 600; }
+    .fan-banner.prewarn { background: #fffbeb; border-color: #fcd34d; color: #78350f; font-weight: 600; }
+    .fan-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px) { .fan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .fan-grid { grid-template-columns: 1fr; } }
+    .fan-card {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1px solid rgba(15, 29, 54, 0.10);
+      font-size: 12.5px;
+    }
+    .fan-card.damaged { border-color: #f87171; background: #fffafa; }
+    .fan-card.degrading { border-color: #fbbf24; background: #fffdf5; }
+    .fan-card.boosted { border-color: #60a5fa; background: #f5f9ff; }
+    .fan-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .fan-bar-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 6px 0; }
+    .fan-bar-fill { height: 100%; border-radius: inherit; background: #16a34a; }
+    .fan-card.degrading .fan-bar-fill { background: #d97706; }
+    .fan-card.damaged .fan-bar-fill { background: #dc2626; }
+    .fan-card.boosted .fan-bar-fill { background: #2563eb; }
+    .fan-meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .fan-note { font-size: 11.5px; color: #475569; margin-top: 5px; line-height: 1.35; }
+
     /* Footer */
     footer {
       background: #0f2140;
@@ -845,29 +940,29 @@
         <div class="cap-row">
           <span class="cap-num">01</span>
           <div>
-            <h3>2D Spatial Thermal Simulator</h3>
-            <p>Single-zone and 30 × 20 grid modeling for uniform vs. localized rack heat and cooling placement.</p>
+            <h3>Uniform vs. Localized Cooling &amp; Fault Simulation</h3>
+            <p>30 × 20 grid modeling for uniform and perimeter CRAH cooling, including live cooling interruptions and post-return thermal lag.</p>
           </div>
         </div>
         <div class="cap-row">
           <span class="cap-num">02</span>
           <div>
-            <h3>Explainable 30-Min Forecast</h3>
-            <p>Per-rack inlet trend projection adjusted by IT load and airflow drop, with plain-language drivers.</p>
+            <h3>Sensor Telemetry Detection &amp; Triage Map</h3>
+            <p>12 rack sensors detect airflow collapse, dT/dt spikes, and dropouts—feeding a P1–P4 Operator Triage Map in real time.</p>
           </div>
         </div>
         <div class="cap-row">
           <span class="cap-num">03</span>
           <div>
-            <h3>5-Rule Safety Gate</h3>
-            <p>One hot rack or stale sensor blocks warmer setpoints across the entire zone—no false all-clears.</p>
+            <h3>Built-In 6-Rule Safety Gate</h3>
+            <p>Automatically blocks any setpoint increases during cooling interruptions, post-outage recovery, hot racks, forecast breaches, or stale sensors.</p>
           </div>
         </div>
         <div class="cap-row">
           <span class="cap-num">04</span>
           <div>
-            <h3>Audit Log &amp; Expo Companion</h3>
-            <p>Approve or reject recommendations from desktop or mobile with full local CSV decision history.</p>
+            <h3>Hall Recovery Tracker &amp; Expo Companion</h3>
+            <p>Tracks capacity-saturated recovery, warning clearance, and safety gate re-arm across desktop, API, and Expo mobile.</p>
           </div>
         </div>
       </div>
@@ -878,11 +973,23 @@
   <section id="live" class="live-section">
     <div class="live-wrap">
       <div class="live-head">
-        <h2>Live Zone Status</h2>
-        <span class="live-meta">
-          <span class="dot" id="liveDot"></span>
-          <span id="liveText">Connecting to /api/state…</span>
-        </span>
+        <h2>Live Zone Status &amp; Recovery</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <select id="liveCoolingDist" aria-label="Cooling distribution" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(15,29,54,0.18);font:inherit;font-size:12px;">
+            <option value="uniform">Uniform Cooling</option>
+            <option value="localized">Localized Cooling</option>
+          </select>
+          <button id="liveInterruptBtn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #dc2626;background:#fff;color:#dc2626;font:inherit;font-size:12px;font-weight:700;cursor:pointer;">
+            Interrupt Cooling
+          </button>
+          <span class="live-meta">
+            <span class="dot" id="liveDot"></span>
+            <span id="liveText">Connecting to /api/state…</span>
+          </span>
+        </div>
+      </div>
+      <div id="liveRecoveryBanner" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f8fafc;border:1px solid rgba(15,29,54,0.10);font-size:13px;color:#334155;">
+        Recovery status: awaiting telemetry…
       </div>
 
       <div class="zone-table-wrap">
@@ -892,16 +999,40 @@
               <th>Cooling Unit</th>
               <th>Peak Inlet</th>
               <th>Setpoint</th>
+              <th>Fan Health (Pre-Warning)</th>
               <th>State</th>
               <th>Recommended Action</th>
             </tr>
           </thead>
           <tbody id="zoneRows">
             <tr>
-              <td colspan="5" class="z-sub">Reading local telemetry API…</td>
+              <td colspan="6" class="z-sub">Reading local telemetry API…</td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="fan-panel" aria-labelledby="fan-health-title">
+        <div class="fan-panel-head">
+          <div>
+            <h3 id="fan-health-title">Live Fan Health Pre-Warning &amp; Nearby Fan Auto-Boost</h3>
+            <span class="z-sub">Pre-warnings detect RPM/airflow drift early; if sensors detect a damaged fan, nearby fans automatically boost until repaired.</span>
+          </div>
+          <div class="fan-actions">
+            <select id="fanTargetSelect" aria-label="Target rack fan" class="fan-btn">
+              <option value="A2">Rack A2 (Zone A)</option>
+              <option value="B3" selected>Rack B3 (Zone B)</option>
+              <option value="C2">Rack C2 (Zone C)</option>
+              <option value="B2">Rack B2 (Zone B)</option>
+              <option value="C1">Rack C1 (Zone C)</option>
+            </select>
+            <button id="fanPrewarnBtn" type="button" class="fan-btn warn">Toggle Pre-Warning</button>
+            <button id="fanDamageBtn" type="button" class="fan-btn danger">Simulate Damaged Fan</button>
+            <button id="fanRepairBtn" type="button" class="fan-btn ok" hidden>Repair Damaged Fans</button>
+          </div>
+        </div>
+        <div id="liveFanBanner" class="fan-banner">Checking hall fan telemetry…</div>
+        <div id="liveFanGrid" class="fan-grid"></div>
       </div>
     </div>
   </section>
@@ -918,36 +1049,138 @@
   </footer>
 
   <script>
-    async function refreshLive() {
+    const distSelect = document.getElementById("liveCoolingDist");
+    const interruptBtn = document.getElementById("liveInterruptBtn");
+    const fanTargetSelect = document.getElementById("fanTargetSelect");
+    const fanPrewarnBtn = document.getElementById("fanPrewarnBtn");
+    const fanDamageBtn = document.getElementById("fanDamageBtn");
+    const fanRepairBtn = document.getElementById("fanRepairBtn");
+
+    function renderLiveState(data) {
       const dot = document.getElementById("liveDot");
       const text = document.getElementById("liveText");
       const rows = document.getElementById("zoneRows");
+      const banner = document.getElementById("liveRecoveryBanner");
+      const fanBanner = document.getElementById("liveFanBanner");
+      const fanGrid = document.getElementById("liveFanGrid");
+
+      dot.classList.add("on");
+      if (data.interruption?.coolingDistribution) {
+        distSelect.value = data.interruption.coolingDistribution;
+      }
+      const active = Boolean(data.interruption?.active);
+      interruptBtn.textContent = active ? "Restore Cooling" : "Interrupt Cooling";
+      interruptBtn.style.background = active ? "#15803d" : "#fff";
+      interruptBtn.style.borderColor = active ? "#15803d" : "#dc2626";
+      interruptBtn.style.color = active ? "#fff" : "#dc2626";
+
+      const topTriage = (data.triageMap || []).slice(0, 2).map(t => `${t.priority} ${t.rackId} (${t.inletTempC.toFixed(1)}°C)`).join(" · ");
+      text.textContent = `TICK ${data.tick + 1}/${data.totalTicks} · ${(data.telemetryDetections || []).length} detections`;
+      banner.textContent = `${data.recovery?.phaseLabel || "Normal"} — ${data.recovery?.summaryText || ""} ${topTriage ? " | Triage: " + topTriage : ""}`;
+
+      rows.innerHTML = data.zones.map(z => {
+        const isWarm = z.recommendation?.direction === "warm";
+        const lockedBadge = z.recommendation?.canIncreaseSetpoint === false ? " · Setpoint increase locked" : "";
+        const fh = z.fanHealth || { status: "healthy", statusLabel: "Healthy", summaryText: "" };
+        return `
+          <tr>
+            <td>
+              <span class="z-unit">${z.zone.coolingUnitId}</span>
+              <span class="z-sub">${z.zone.name}</span>
+            </td>
+            <td class="z-num">${z.maxInletTempC.toFixed(1)} °C</td>
+            <td class="z-num">${z.currentSetpointC.toFixed(1)} °C</td>
+            <td>
+              <span class="fan-badge ${fh.status}">${fh.statusLabel}</span>
+              <div class="z-sub" style="margin-top:3px;">${fh.summaryText || ""}</div>
+            </td>
+            <td><span class="z-state ${z.status}"><i></i>${z.status}</span></td>
+            <td class="z-action ${isWarm ? "warm" : ""}">${z.recommendation?.headline || "Monitoring"}${lockedBadge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const fc = data.fanControl || { damagedRackIds: [], degradingRackIds: [], boostedRackIds: [], activeSummary: "" };
+      fanBanner.className = "fan-banner" + (fc.damagedRackIds.length ? " damaged" : fc.degradingRackIds.length ? " prewarn" : "");
+      fanBanner.textContent = fc.activeSummary || "All hall fans operating at nominal health.";
+      fanRepairBtn.hidden = fc.damagedRackIds.length === 0 && fc.degradingRackIds.length === 0;
+
+      const allRacks = data.zones.flatMap(z => z.racks);
+      fanGrid.innerHTML = allRacks.map(r => {
+        const fh = r.fanHealth || { healthPct: 90, status: "healthy", statusLabel: "Healthy", rpmPct: 80, preWarningReason: null };
+        return `
+          <div class="fan-card ${fh.status}">
+            <div class="fan-card-top">
+              <strong>${r.rack.id} <span style="font-weight:500;color:#64748b;">(${r.rack.role})</span></strong>
+              <span class="fan-badge ${fh.status}">${fh.statusLabel}</span>
+            </div>
+            <div class="fan-bar-track"><div class="fan-bar-fill" style="width:${Math.max(4, Math.min(100, fh.healthPct))}%"></div></div>
+            <div class="fan-meta">Health ${fh.healthPct}% · RPM ${fh.rpmPct}% · Flow ${r.reading.airflowPct ?? "N/A"}%</div>
+            ${fh.preWarningReason ? `<div class="fan-note">${fh.preWarningReason}</div>` : `<div class="fan-note">Inlet ${r.reading.inletTempC.toFixed(1)} °C · Nominal cooling margin</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function refreshLive() {
+      const dot = document.getElementById("liveDot");
+      const text = document.getElementById("liveText");
       try {
         const res = await fetch("/api/state");
         if (!res.ok) throw new Error();
         const data = await res.json();
-        dot.classList.add("on");
-        text.textContent = `TICK ${data.tick + 1}/${data.totalTicks} · /api/state`;
-        rows.innerHTML = data.zones.map(z => {
-          const isWarm = z.recommendation?.direction === "warm";
-          return `
-            <tr>
-              <td>
-                <span class="z-unit">${z.zone.coolingUnitId}</span>
-                <span class="z-sub">${z.zone.name}</span>
-              </td>
-              <td class="z-num">${z.maxInletTempC.toFixed(1)} °C</td>
-              <td class="z-num">${z.currentSetpointC.toFixed(1)} °C</td>
-              <td><span class="z-state ${z.status}"><i></i>${z.status}</span></td>
-              <td class="z-action ${isWarm ? "warm" : ""}">${z.recommendation?.headline || "Monitoring"}</td>
-            </tr>
-          `;
-        }).join("");
+        renderLiveState(data);
       } catch {
         dot.classList.remove("on");
         text.textContent = "API Offline — run npm --prefix apps/api start";
       }
     }
+
+    distSelect.addEventListener("change", async () => {
+      const res = await fetch("/api/cooling/distribution", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coolingDistribution: distSelect.value })
+      });
+      if (res.ok) renderLiveState(await res.json());
+    });
+
+    interruptBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/replay/toggle-interruption", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coolingDistribution: distSelect.value })
+      });
+      if (res.ok) renderLiveState(await res.json());
+    });
+
+    fanPrewarnBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/fans/toggle-prewarning", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rackId: fanTargetSelect.value })
+      });
+      if (res.ok) renderLiveState(await res.json());
+    });
+
+    fanDamageBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/fans/toggle-damage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rackId: fanTargetSelect.value })
+      });
+      if (res.ok) renderLiveState(await res.json());
+    });
+
+    fanRepairBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/fans/repair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      });
+      if (res.ok) renderLiveState(await res.json());
+    });
+
     refreshLive();
     setInterval(refreshLive, 5000);
   </script>

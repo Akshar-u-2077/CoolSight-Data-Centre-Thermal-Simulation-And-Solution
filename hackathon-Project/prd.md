@@ -165,15 +165,16 @@ A recommendation is a small, specific action:
 - Plain-language reason.
 - Estimated cooling-energy effect (directional is acceptable in v1: “small / medium saving”, with a kWh estimate when plant efficiency data exists).
 
-**Safety rules (must all pass before a warmer setpoint is offered):**
+**Safety rules (must all pass before any warmer setpoint is offered or allowed):**
 
 1. No rack in the zone is in warning or critical state.
 2. No rack in the zone is forecast to reach warning within 30 minutes after the change.
 3. Sensor data for the zone is fresh (default: newer than 2 minutes; configurable).
 4. The step does not exceed the maximum step size.
 5. A cooler setpoint is recommended instead when any rack is in critical state.
+6. Cooling system is active (no interruption/outage) and hall thermal recovery has stabilized.
 
-If the rules fail, the system shows why it will not recommend a change.
+If any rule fails, both the UI and API automatically block setpoint increases and explain why.
 
 ---
 

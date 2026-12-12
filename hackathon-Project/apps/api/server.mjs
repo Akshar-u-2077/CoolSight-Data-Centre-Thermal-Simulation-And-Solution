@@ -2,7 +2,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_SITE_CONFIG, buildZoneSnapshot } from '../../packages/core/engine.ts';
+import {
+  DEFAULT_SITE_CONFIG,
+  buildZoneSnapshot,
+  buildOperatorTriageMap,
+  buildHallRecoverySummary,
+  collectTelemetryDetections,
+  findNearbyHealthyRackIds,
+} from '../../packages/core/engine.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +29,21 @@ const DEFAULT_PERSISTED = {
   config: { ...DEFAULT_SITE_CONFIG },
   setpoints: Object.fromEntries(telemetry.zones.map((z) => [z.id, z.baseSetpointC])),
   staleSimulatedRackIds: [],
+  damagedFanRackIds: [],
+  degradingFanRackIds: [],
+  repairedFansCount: 0,
+  interruption: {
+    active: false,
+    mode: 'none', // 'none' | 'uniform_outage' | 'localized_bank'
+    coolingDistribution: 'uniform', // 'uniform' | 'localized'
+    affectedZoneIds: [],
+    startedAtTick: null,
+    restoredAtTick: null,
+    startedAtSimTs: null,
+    restoredAtSimTs: null,
+    peakTempDuringOutageC: null,
+    recoveryStepsElapsed: 0,
+  },
   auditLog: [],
   ingestedOverrides: {}, // rackId -> TelemetryReading[]
 };
@@ -35,6 +57,10 @@ function loadStore() {
         ...parsed,
         config: { ...DEFAULT_SITE_CONFIG, ...(parsed.config || {}) },
         setpoints: { ...DEFAULT_PERSISTED.setpoints, ...(parsed.setpoints || {}) },
+        damagedFanRackIds: Array.isArray(parsed.damagedFanRackIds) ? parsed.damagedFanRackIds : [],
+        degradingFanRackIds: Array.isArray(parsed.degradingFanRackIds) ? parsed.degradingFanRackIds : [],
+        repairedFansCount: Number(parsed.repairedFansCount || 0),
+        interruption: { ...DEFAULT_PERSISTED.interruption, ...(parsed.interruption || {}) },
       };
     }
   } catch (err) {
@@ -53,10 +79,106 @@ function saveStore() {
   }
 }
 
+function applyInterruptionPhysics(reading, rack, tickIdx, intr) {
+  if (!intr || (intr.mode === 'none' && !intr.active && intr.restoredAtTick === null)) {
+    return reading;
+  }
+  const isAffected = intr.affectedZoneIds.includes(rack.zoneId);
+  const powerScale = Math.max(0.6, rack.ratedPowerKw / 8.0);
+  const localizedMultiplier = intr.coolingDistribution === 'localized' ? 1.45 : 1.0;
+
+  if (intr.active && isAffected) {
+    const elapsedTicks = Math.max(1, tickIdx - (intr.startedAtTick ?? tickIdx) + 1);
+    const deltaTempC = Math.round(elapsedTicks * 1.15 * powerScale * localizedMultiplier * 100) / 100;
+    const baseAirflow = reading.airflowPct ?? 85;
+    const droppedAirflow = intr.mode === 'localized_bank'
+      ? Math.max(12, Math.round((baseAirflow * 0.22) * 10) / 10)
+      : Math.max(5, Math.round((baseAirflow * 0.08) * 10) / 10);
+    return {
+      ...reading,
+      inletTempC: Math.round((reading.inletTempC + deltaTempC) * 100) / 100,
+      outletTempC: reading.outletTempC !== null ? Math.round((reading.outletTempC + deltaTempC * 1.25) * 100) / 100 : null,
+      airflowPct: droppedAirflow,
+      airflowCfm: reading.airflowCfm !== null ? Math.round(reading.airflowCfm * (droppedAirflow / 100)) : null,
+    };
+  }
+
+  if (!intr.active && intr.restoredAtTick !== null && intr.recoveryStepsElapsed > 0) {
+    // Post-return thermal recovery lag: localized cooling lags longer in interior zones than uniform cooling
+    const decayTicks = Math.max(0, 6 - intr.recoveryStepsElapsed);
+    if (decayTicks > 0) {
+      const lagFactor = intr.coolingDistribution === 'localized' ? 0.85 : 0.45;
+      const residualHeatC = Math.round(decayTicks * 0.75 * powerScale * lagFactor * 100) / 100;
+      return {
+        ...reading,
+        inletTempC: Math.round((reading.inletTempC + residualHeatC) * 100) / 100,
+        outletTempC: reading.outletTempC !== null ? Math.round((reading.outletTempC + residualHeatC * 1.1) * 100) / 100 : null,
+        airflowPct: Math.min(100, Math.round(((reading.airflowPct ?? 85) + 12) * 10) / 10),
+      };
+    }
+  }
+  return reading;
+}
+
+function resolveRecoveryPhase(intr, maxTempC) {
+  if (intr.active) return 'interrupted';
+  if (intr.restoredAtTick === null) return 'normal';
+  if (intr.recoveryStepsElapsed <= 2 || maxTempC >= 27.0) return 'recovering_saturated';
+  if (intr.recoveryStepsElapsed <= 5 || maxTempC >= 24.5) return 'recovering_stabilizing';
+  return 'recovered';
+}
+
+function applyFanPhysics(reading, rack, damagedSet, degradingSet, boostedByMap) {
+  if (damagedSet.has(rack.id)) {
+    const baseFlow = reading.airflowPct ?? 80;
+    // Nearby boosted fans partially preserve airflow while the damaged fan is awaiting repair
+    const compensatedFlow = Math.max(28, Math.round(baseFlow * 0.52 * 10) / 10);
+    return {
+      ...reading,
+      fanSpeedPct: 8,
+      airflowPct: compensatedFlow,
+      inletTempC: Math.round((reading.inletTempC + 1.45) * 100) / 100,
+    };
+  }
+  if (boostedByMap.has(rack.id)) {
+    const baseFlow = reading.airflowPct ?? 75;
+    return {
+      ...reading,
+      fanSpeedPct: 100,
+      airflowPct: Math.min(100, Math.round((baseFlow + 24) * 10) / 10),
+    };
+  }
+  if (degradingSet.has(rack.id)) {
+    return {
+      ...reading,
+      fanSpeedPct: 62,
+      airflowPct: reading.airflowPct !== null ? Math.max(35, Math.round((reading.airflowPct - 8) * 10) / 10) : 65,
+    };
+  }
+  return reading;
+}
+
 function getCurrentHallState() {
   const tickIndex = Math.max(0, Math.min(telemetry.timeline.length - 1, store.tick));
   const currentFrame = telemetry.timeline[tickIndex];
   const nowSimTs = currentFrame.timestamp;
+  const intr = store.interruption || DEFAULT_PERSISTED.interruption;
+  const damagedSet = new Set(store.damagedFanRackIds || []);
+  const degradingSet = new Set(store.degradingFanRackIds || []);
+  const boostedByMap = new Map();
+
+  for (const z of telemetry.zones) {
+    const zoneRacks = telemetry.racks.filter((r) => r.zoneId === z.id);
+    for (const dmgId of damagedSet) {
+      const dmgRack = zoneRacks.find((r) => r.id === dmgId);
+      if (!dmgRack) continue;
+      for (const nId of findNearbyHealthyRackIds(dmgRack, zoneRacks, damagedSet, 2)) {
+        const arr = boostedByMap.get(nId) || [];
+        arr.push(dmgId);
+        boostedByMap.set(nId, arr);
+      }
+    }
+  }
 
   const historyByRack = new Map();
   const latestByRack = new Map();
@@ -64,8 +186,11 @@ function getCurrentHallState() {
   for (const rack of telemetry.racks) {
     const rackHist = [];
     for (let i = Math.max(0, tickIndex - 11); i <= tickIndex; i++) {
-      const r = telemetry.timeline[i].readings.find((x) => x.rackId === rack.id);
-      if (r) rackHist.push(r);
+      const raw = telemetry.timeline[i].readings.find((x) => x.rackId === rack.id);
+      if (raw) {
+        const afterIntr = applyInterruptionPhysics(raw, rack, i, intr);
+        rackHist.push(applyFanPhysics(afterIntr, rack, damagedSet, degradingSet, boostedByMap));
+      }
     }
     const extra = store.ingestedOverrides[rack.id] || [];
     const combined = [...rackHist, ...extra];
@@ -73,9 +198,35 @@ function getCurrentHallState() {
     latestByRack.set(rack.id, combined[combined.length - 1]);
   }
 
+  const currentMaxTempC = Math.max(
+    ...Array.from(latestByRack.values()).map((r) => r.inletTempC)
+  );
+  if (intr.active) {
+    intr.peakTempDuringOutageC = Math.max(intr.peakTempDuringOutageC ?? currentMaxTempC, currentMaxTempC);
+  }
+  const recoveryPhase = resolveRecoveryPhase(intr, currentMaxTempC);
+  const interruptionState = {
+    active: Boolean(intr.active),
+    mode: intr.mode || 'none',
+    coolingDistribution: intr.coolingDistribution || 'uniform',
+    affectedZoneIds: intr.affectedZoneIds || [],
+    affectedCoolingUnits: telemetry.zones
+      .filter((z) => (intr.affectedZoneIds || []).includes(z.id))
+      .map((z) => z.coolingUnitId),
+    capacityRemainingPct: !intr.active
+      ? 100
+      : intr.mode === 'localized_bank'
+        ? Math.round(((telemetry.zones.length - (intr.affectedZoneIds || []).length) / telemetry.zones.length) * 100)
+        : 0,
+    startedAtSimTs: intr.startedAtSimTs ?? null,
+    restoredAtSimTs: intr.restoredAtSimTs ?? null,
+    recoveryPhase,
+  };
+
   const staleSet = new Set(store.staleSimulatedRackIds);
-  const zones = telemetry.zones.map((z) =>
-    buildZoneSnapshot(
+  const zones = telemetry.zones.map((z) => {
+    const zoneInterrupted = interruptionState.active && interruptionState.affectedZoneIds.includes(z.id);
+    return buildZoneSnapshot(
       z,
       store.setpoints[z.id] ?? z.baseSetpointC,
       telemetry.racks,
@@ -83,9 +234,13 @@ function getCurrentHallState() {
       historyByRack,
       nowSimTs,
       store.config,
-      staleSet
-    )
-  );
+      staleSet,
+      zoneInterrupted,
+      recoveryPhase,
+      damagedSet,
+      degradingSet
+    );
+  });
 
   const allRacks = zones.flatMap((z) => z.racks);
   const watchList = [...allRacks].sort((a, b) => {
@@ -93,6 +248,20 @@ function getCurrentHallState() {
     if (!a.isStale && b.isStale) return -1;
     return a.headroomC - b.headroomC;
   });
+
+  const triageMap = buildOperatorTriageMap(zones, interruptionState);
+  const telemetryDetections = collectTelemetryDetections(zones, interruptionState, nowSimTs);
+  const effectiveHvacKw = interruptionState.active
+    ? Math.round(currentFrame.hvacPowerKw * (interruptionState.capacityRemainingPct / 100) * 10) / 10
+    : recoveryPhase === 'recovering_saturated'
+      ? Math.max(currentFrame.hvacPowerKw, 62.5)
+      : currentFrame.hvacPowerKw;
+  const recovery = buildHallRecoverySummary(
+    zones,
+    interruptionState,
+    effectiveHvacKw,
+    intr.peakTempDuringOutageC ?? null
+  );
 
   const accepted = store.auditLog.filter((e) => e.action === 'accept');
   const rejected = store.auditLog.filter((e) => e.action === 'reject');
@@ -103,6 +272,21 @@ function getCurrentHallState() {
       .reduce((acc, e) => acc + (e.estimatedSavingKwhPerDay || 0), 0) * 10
   ) / 10;
 
+  const allDamagedIds = allRacks.filter((r) => r.fanHealth.status === 'damaged').map((r) => r.rack.id);
+  const allDegradingIds = allRacks.filter((r) => r.fanHealth.status === 'degrading').map((r) => r.rack.id);
+  const allBoostedIds = allRacks.filter((r) => r.fanHealth.status === 'boosted').map((r) => r.rack.id);
+  const fanControl = {
+    degradingRackIds: allDegradingIds,
+    damagedRackIds: allDamagedIds,
+    boostedRackIds: allBoostedIds,
+    repairedCount: store.repairedFansCount || 0,
+    activeSummary: allDamagedIds.length
+      ? `Damaged fan detected on ${allDamagedIds.join(', ')} — nearby fans (${allBoostedIds.join(', ') || 'none'}) automatically boosted to 100% until repaired.`
+      : allDegradingIds.length
+        ? `Fan pre-warning on ${allDegradingIds.join(', ')} — monitor health and service before failure.`
+        : 'All hall fans operating at nominal health.',
+  };
+
   return {
     hallId: telemetry.hallId,
     hallName: telemetry.hallName,
@@ -110,9 +294,14 @@ function getCurrentHallState() {
     totalTicks: telemetry.timeline.length,
     simTimestamp: nowSimTs,
     outdoorTempC: currentFrame.outdoorTempC,
-    hvacPowerKw: currentFrame.hvacPowerKw,
+    hvacPowerKw: effectiveHvacKw,
     config: store.config,
     staleSimulatedRackIds: store.staleSimulatedRackIds,
+    fanControl,
+    interruption: interruptionState,
+    recovery,
+    triageMap,
+    telemetryDetections,
     zones,
     watchList,
     auditLog: [...store.auditLog].reverse().slice(0, 50),
@@ -289,6 +478,14 @@ const server = http.createServer(async (req, res) => {
       const previousSetpointC = zoneSnap.currentSetpointC;
       let appliedSetpointC = previousSetpointC;
       if (action === 'accept') {
+        if (rec.direction === 'warm' && !rec.canIncreaseSetpoint) {
+          return sendJson(res, 409, {
+            error: rec.blockedReason || 'Built-in safety rules blocked setpoint increase.',
+            blocked: true,
+            rules: rec.rules,
+            state,
+          });
+        }
         appliedSetpointC = rec.suggestedSetpointC;
       } else if (action === 'adjust') {
         const requested = Number(body.adjustedSetpointC);
@@ -296,6 +493,17 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 400, { error: 'adjustedSetpointC must be between 16 and 28°C' });
         }
         appliedSetpointC = Math.round(requested * 2) / 2;
+        // Built-in safety rules automatically block any setpoint increases
+        if (appliedSetpointC > previousSetpointC && !rec.canIncreaseSetpoint) {
+          return sendJson(res, 409, {
+            error:
+              rec.blockedReason ||
+              `Built-in safety rules automatically blocked raising ${zoneSnap.zone.coolingUnitId} setpoint above ${previousSetpointC.toFixed(1)}°C.`,
+            blocked: true,
+            rules: rec.rules,
+            state,
+          });
+        }
       }
 
       if (action === 'accept' || action === 'adjust') {
@@ -349,6 +557,133 @@ const server = http.createServer(async (req, res) => {
       } else {
         const delta = Number(body.delta ?? 1);
         store.tick = (store.tick + delta + telemetry.timeline.length) % telemetry.timeline.length;
+      }
+      if (store.interruption && !store.interruption.active && store.interruption.restoredAtTick !== null) {
+        store.interruption.recoveryStepsElapsed = (store.interruption.recoveryStepsElapsed || 0) + 1;
+      }
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/cooling/distribution') {
+      const body = await readBody(req);
+      const dist = body.coolingDistribution === 'localized' ? 'localized' : 'uniform';
+      store.interruption = {
+        ...DEFAULT_PERSISTED.interruption,
+        ...(store.interruption || {}),
+        coolingDistribution: dist,
+      };
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && (pathname === '/api/cooling/interrupt' || pathname === '/api/replay/toggle-interruption')) {
+      const body = await readBody(req);
+      const current = store.interruption || structuredClone(DEFAULT_PERSISTED.interruption);
+      const shouldActivate =
+        pathname === '/api/cooling/interrupt' ? true : !current.active;
+      const currentTs = telemetry.timeline[store.tick].timestamp;
+      const dist =
+        body.coolingDistribution === 'localized' || body.coolingDistribution === 'uniform'
+          ? body.coolingDistribution
+          : current.coolingDistribution || 'uniform';
+
+      if (shouldActivate) {
+        const mode =
+          body.mode === 'localized_bank' || (dist === 'localized' && body.mode !== 'uniform_outage')
+            ? 'localized_bank'
+            : 'uniform_outage';
+        const affectedZoneIds = Array.isArray(body.affectedZoneIds) && body.affectedZoneIds.length
+          ? body.affectedZoneIds
+          : mode === 'localized_bank'
+            ? ['zone-c', 'zone-b']
+            : telemetry.zones.map((z) => z.id);
+        store.interruption = {
+          active: true,
+          mode,
+          coolingDistribution: dist,
+          affectedZoneIds,
+          startedAtTick: store.tick,
+          restoredAtTick: null,
+          startedAtSimTs: currentTs,
+          restoredAtSimTs: null,
+          peakTempDuringOutageC: null,
+          recoveryStepsElapsed: 0,
+        };
+      } else {
+        store.interruption = {
+          ...current,
+          active: false,
+          coolingDistribution: dist,
+          restoredAtTick: store.tick,
+          restoredAtSimTs: currentTs,
+          recoveryStepsElapsed: 1,
+        };
+      }
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/cooling/restore') {
+      const current = store.interruption || structuredClone(DEFAULT_PERSISTED.interruption);
+      const currentTs = telemetry.timeline[store.tick].timestamp;
+      store.interruption = {
+        ...current,
+        active: false,
+        restoredAtTick: store.tick,
+        restoredAtSimTs: currentTs,
+        recoveryStepsElapsed: 1,
+      };
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/fans/toggle-prewarning') {
+      const body = await readBody(req);
+      const rackId = String(body.rackId || 'A2');
+      store.degradingFanRackIds = store.degradingFanRackIds || [];
+      const idx = store.degradingFanRackIds.indexOf(rackId);
+      if (idx >= 0) {
+        store.degradingFanRackIds.splice(idx, 1);
+      } else {
+        store.degradingFanRackIds.push(rackId);
+      }
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/fans/toggle-damage') {
+      const body = await readBody(req);
+      const rackId = String(body.rackId || 'B3');
+      store.damagedFanRackIds = store.damagedFanRackIds || [];
+      store.degradingFanRackIds = store.degradingFanRackIds || [];
+      const idx = store.damagedFanRackIds.indexOf(rackId);
+      if (idx >= 0) {
+        store.damagedFanRackIds.splice(idx, 1);
+        store.repairedFansCount = (store.repairedFansCount || 0) + 1;
+      } else {
+        store.damagedFanRackIds.push(rackId);
+        // Promote from pre-warning to damaged if present
+        const dIdx = store.degradingFanRackIds.indexOf(rackId);
+        if (dIdx >= 0) store.degradingFanRackIds.splice(dIdx, 1);
+      }
+      saveStore();
+      return sendJson(res, 200, getCurrentHallState());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/fans/repair') {
+      const body = await readBody(req);
+      const rackId = body.rackId ? String(body.rackId) : null;
+      if (rackId) {
+        const hadDmg = (store.damagedFanRackIds || []).includes(rackId);
+        store.damagedFanRackIds = (store.damagedFanRackIds || []).filter((id) => id !== rackId);
+        store.degradingFanRackIds = (store.degradingFanRackIds || []).filter((id) => id !== rackId);
+        if (hadDmg) store.repairedFansCount = (store.repairedFansCount || 0) + 1;
+      } else {
+        const repairedNow = (store.damagedFanRackIds || []).length;
+        store.damagedFanRackIds = [];
+        store.degradingFanRackIds = [];
+        store.repairedFansCount = (store.repairedFansCount || 0) + repairedNow;
       }
       saveStore();
       return sendJson(res, 200, getCurrentHallState());

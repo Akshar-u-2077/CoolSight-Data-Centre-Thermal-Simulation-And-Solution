@@ -440,6 +440,304 @@
       .heatmap-legend { margin-left: 46px; }
       details { margin-right: 14px; margin-left: 14px; }
     }
+
+    /* Cooling Interruption, Telemetry Detection, Safety Gate, Triage Map & Recovery */
+    .dist-summary {
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #f1f7fe;
+      border: 1px solid var(--line);
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .fault-box {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid #cfe0f5;
+      border-radius: 12px;
+      background: #f7fbff;
+    }
+    .fault-box-title {
+      margin: 0 0 8px;
+      font-size: .86rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fault-box select {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 500;
+    }
+    .fault-subcontrols[hidden] { display: none; }
+    .fault-subcontrols { margin-top: 10px; }
+    .fault-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button.danger {
+      background: #fff;
+      color: var(--red);
+      border-color: #f3b8b4;
+    }
+    button.danger:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: var(--red);
+    }
+    button.danger.active {
+      background: #157347;
+      border-color: #157347;
+      color: #fff;
+    }
+    button.danger.active:hover:not(:disabled) {
+      background: #115e3a;
+    }
+    .safety-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: .78rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .safety-pill.unlocked { background: #ecfdf3; color: var(--green); border: 1px solid #b8dfca; }
+    .safety-pill.locked { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+    .safety-block-alert {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fff1f2;
+      border: 1px solid #fda4af;
+      color: #9f1239;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+    .safety-block-alert[hidden] { display: none; }
+
+    .ops-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      font-size: .86rem;
+    }
+    .ops-banner.interrupted {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+    .ops-banner.recovering {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+    .ops-banner.recovered {
+      background: #ecfdf3;
+      border-color: #86efac;
+      color: #14532d;
+    }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: .74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-chip.ok { background: #dcfce7; color: #166534; }
+    .badge-chip.warn { background: #fef3c7; color: #92400e; }
+    .badge-chip.crit { background: #fee2e2; color: #991b1b; }
+    .badge-chip.stale { background: #e2e8f0; color: #334155; }
+    .badge-chip.info { background: #dbeafe; color: #1e40af; }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 960px) {
+      .ops-grid { grid-template-columns: 1fr; }
+    }
+    .ops-card {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .ops-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .ops-card-head h3 { margin: 0; }
+    .ops-sub { margin: 0 0 10px; color: var(--muted); font-size: .83rem; }
+
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .rule-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: start;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      font-size: .82rem;
+    }
+    .rule-item.failed {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .rule-detail { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+    .rule-item.failed .rule-detail { color: #991b1b; }
+
+    .telemetry-table-wrap,
+    .triage-table-wrap {
+      overflow-x: auto;
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .ops-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+    }
+    .ops-table th,
+    .ops-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #e6eef8;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .ops-table th {
+      position: sticky;
+      top: 0;
+      background: var(--blue-pale);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      z-index: 1;
+    }
+    .ops-table .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .event-feed {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fbff;
+    }
+    .event-feed li {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e6eef8;
+      font-size: .79rem;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .event-feed li:last-child { border-bottom: 0; }
+    .event-time { font-family: var(--mono); font-size: .74rem; color: var(--muted); white-space: nowrap; }
+
+    .triage-canvas-wrap { margin-bottom: 12px; }
+    .triage-canvas-wrap canvas { height: 340px; }
+    .triage-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 6px 0 12px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .triage-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .triage-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .recovery-stages {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    @media (max-width: 720px) {
+      .recovery-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .recovery-stage {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      font-size: .78rem;
+    }
+    .recovery-stage.active {
+      border-color: var(--blue);
+      background: #e8f1fc;
+      box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.25);
+    }
+    .recovery-stage.done {
+      border-color: #86efac;
+      background: #ecfdf3;
+    }
+    .recovery-stage strong { display: block; font-size: .79rem; color: var(--ink); margin-bottom: 2px; }
+    .recovery-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 720px) {
+      .recovery-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .recovery-kpi {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+    }
+    .recovery-kpi span { display: block; font-size: .74rem; color: var(--muted); }
+    .recovery-kpi strong { display: block; font-family: var(--mono); font-size: .92rem; color: var(--ink); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -497,6 +795,9 @@
           <option value="uniform">Uniform Cooling</option>
           <option value="localized">Localized Cooling</option>
         </select>
+        <p id="coolingDistributionNote" class="dist-summary">
+          <strong>Uniform Cooling:</strong> cooling distributed across all 600 cells (1/600 weight each). Interruptions hit hall-wide; recovery cools every cell directly.
+        </p>
       </div>
 
       <div class="control">
@@ -533,7 +834,69 @@
         </label>
         <input id="setpoint" type="range" min="15" max="35" step="0.5" value="24">
         <div class="range-limits"><span>15 °C</span><span>35 °C</span></div>
+        <div id="setpointSafetyPill" class="safety-pill unlocked" aria-live="polite">
+          Safety Gate: UNLOCKED · Setpoint changes allowed
+        </div>
+        <div id="setpointBlockAlert" class="safety-block-alert" role="alert" hidden></div>
       </div>
+
+      <div class="fault-box" aria-labelledby="fault-controls-title">
+        <div class="fault-box-title">
+          <span id="fault-controls-title">Cooling interruption &amp; sensor faults</span>
+          <span id="faultStateBadge" class="badge-chip ok">COOLING ACTIVE</span>
+        </div>
+        <label for="interruptionMode" style="display:block;font-size:.82rem;font-weight:600;margin-bottom:4px;">Interruption scenario</label>
+        <select id="interruptionMode">
+          <option value="none">None (Continuous Cooling · Baseline)</option>
+          <option value="scheduled_full">Scheduled Full Plant Outage (0% cooling)</option>
+          <option value="scheduled_west">Scheduled Localized Bank Outage (West CRAH / 50%)</option>
+          <option value="manual">Manual Live Trigger (Interrupt / Restore)</option>
+        </select>
+        <div id="scheduledFaultControls" class="fault-subcontrols" hidden>
+          <div class="control" style="margin:10px 0;">
+            <label for="interruptionStart">
+              <span>Outage start</span>
+              <span class="value" id="interruptionStartValue">6.0 h</span>
+            </label>
+            <input id="interruptionStart" type="range" min="1" max="20" step="0.5" value="6">
+            <div class="range-limits"><span>1 h</span><span>20 h</span></div>
+          </div>
+          <div class="control" style="margin:10px 0;">
+            <label for="interruptionDuration">
+              <span>Outage duration</span>
+              <span class="value" id="interruptionDurationValue">2.0 h</span>
+            </label>
+            <input id="interruptionDuration" type="range" min="0.5" max="8" step="0.5" value="2">
+            <div class="range-limits"><span>0.5 h</span><span>8.0 h</span></div>
+          </div>
+          <div class="control" style="margin:10px 0 4px;">
+            <label for="restartRampMin">
+              <span>Chiller restart ramp</span>
+              <span class="value" id="restartRampMinValue">10 min</span>
+            </label>
+            <input id="restartRampMin" type="range" min="0" max="30" step="5" value="10">
+            <div class="range-limits"><span>0 min</span><span>30 min</span></div>
+          </div>
+        </div>
+        <div class="fault-btn-row">
+          <button id="interruptToggleButton" class="danger" type="button">Interrupt Cooling</button>
+          <button id="staleSensorButton" class="secondary" type="button">Toggle Stale Sensor</button>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid #d4e2f2;">
+          <label for="fanFaultTarget" style="display:block;font-size:.82rem;font-weight:600;margin-bottom:4px;">Fan health pre-warning &amp; auto-boost</label>
+          <select id="fanFaultTarget" style="margin-bottom:8px;">
+            <option value="A2">Sensor A2 (Zone A · West)</option>
+            <option value="B3" selected>Sensor B3 (Zone B · East)</option>
+            <option value="C2">Sensor C2 (Zone C · West)</option>
+            <option value="B2">Sensor B2 (Zone B · West)</option>
+          </select>
+          <div class="fault-btn-row" style="margin-top:0;">
+            <button id="fanPrewarnButton" class="secondary" type="button">Fan Pre-Warning</button>
+            <button id="fanDamageButton" class="danger" type="button">Damage Fan</button>
+          </div>
+        </div>
+      </div>
+
       <p id="singleZoneSettingsStatus" class="run-note" role="status" hidden></p>
       <p id="spatialSettingsStatus" class="run-note" role="status" hidden></p>
 
@@ -541,7 +904,10 @@
         <button id="compareHeatDistributionsButton" type="button">
           Compare Heat Distributions
         </button>
-        <p class="run-note">Fixed experiment with 100% workload, 45 kW capacity, a 24 °C setpoint, and 20 °C ambient.</p>
+        <button id="compareRecoveryButton" class="secondary" type="button" style="margin-top:8px;width:100%;">
+          Compare Uniform vs Localized Recovery
+        </button>
+        <p class="run-note">Fixed experiments: 100% workload, 45 kW capacity, 24 °C setpoint, 20 °C ambient (recovery adds 6–8 h outage).</p>
       </div>
 
       <div class="button-row" aria-label="Simulation actions">
@@ -554,6 +920,15 @@
 
     <section class="panel" aria-labelledby="results-title">
       <h2 id="results-title">Live simulation results</h2>
+
+      <div id="opsBanner" class="ops-banner" role="status" aria-live="polite">
+        <div>
+          <strong id="opsBannerTitle">Normal Cooling Operation</strong>
+          <div id="opsBannerSub" style="font-size:.81rem;opacity:.9;">Sensors nominal · Built-in safety gate monitoring headroom and cooling continuity.</div>
+        </div>
+        <span id="opsBannerBadge" class="badge-chip ok">PLANT HEALTHY · 100%</span>
+      </div>
+
       <div class="outputs" aria-live="polite">
         <div class="metric"><span class="metric-label">Simulation time</span><span class="metric-value" id="timeOutput">0.00 h</span></div>
         <div class="metric"><span class="metric-label" id="temperatureMetricLabel">Current zone temperature</span><span class="metric-value" id="temperatureOutput">20.00 °C</span></div>
@@ -686,6 +1061,153 @@
         <canvas id="coolingChart" role="img" aria-label="Line chart of active thermal cooling demand in kilowatts over simulation time in hours, including cooling capacity"></canvas>
       </div>
 
+      <!-- Uniform vs Localized Interruption & Recovery Comparison Card -->
+      <div id="recoveryComparisonCard" class="comparison-card" hidden>
+        <h3>Uniform Cooling vs Localized Cooling — Interruption &amp; Recovery Comparison</h3>
+        <p>Fixed 24 h outage-recovery experiment (100% workload, Localized Rack heat, 45 kW capacity, 24 °C setpoint, 20 °C ambient, 6.0–8.0 h outage, 10 min restart ramp).</p>
+        <p id="recoveryComparisonStatus" class="comparison-status" role="status" aria-live="polite">Ready.</p>
+        <div id="recoveryComparisonScale" class="comparison-scale">Shared scale: —</div>
+        <div class="comparison-scale-bar" aria-hidden="true"></div>
+        <div class="comparison-heatmaps">
+          <div class="comparison-heatmap-panel">
+            <h4>Uniform Cooling (Peak @ End of Outage 8.0 h)</h4>
+            <canvas id="recoveryHeatmapUniformOutage" role="img" aria-label="Uniform cooling peak outage heatmap"></canvas>
+          </div>
+          <div class="comparison-heatmap-panel">
+            <h4>Localized Cooling (Peak @ End of Outage 8.0 h)</h4>
+            <canvas id="recoveryHeatmapLocalizedOutage" role="img" aria-label="Localized cooling peak outage heatmap"></canvas>
+          </div>
+          <div class="comparison-heatmap-panel">
+            <h4>Uniform Cooling (Post-Return 24.0 h)</h4>
+            <canvas id="recoveryHeatmapUniformFinal" role="img" aria-label="Uniform cooling final recovered heatmap"></canvas>
+          </div>
+          <div class="comparison-heatmap-panel">
+            <h4>Localized Cooling (Post-Return 24.0 h)</h4>
+            <canvas id="recoveryHeatmapLocalizedFinal" role="img" aria-label="Localized cooling final recovered heatmap"></canvas>
+          </div>
+        </div>
+        <div class="comparison-table-wrap">
+          <table class="comparison-table" aria-label="Uniform vs Localized recovery comparison">
+            <thead>
+              <tr>
+                <th scope="col">Recovery Metric</th>
+                <th scope="col">Uniform Cooling</th>
+                <th scope="col">Localized Cooling (Perimeter CRAH)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Pre-restore peak temp (8.0 h)</th><td id="recUniformPeakOutage">—</td><td id="recLocalizedPeakOutage">—</td></tr>
+              <tr><th scope="row">Post-return peak temp (thermal lag / overshoot)</th><td id="recUniformOvershoot">—</td><td id="recLocalizedOvershoot">—</td></tr>
+              <tr><th scope="row">Time to clear Critical (&lt; 32 °C) after return</th><td id="recUniformClearCrit">—</td><td id="recLocalizedClearCrit">—</td></tr>
+              <tr><th scope="row">Time to clear Warning (&lt; 27 °C) after return</th><td id="recUniformClearWarn">—</td><td id="recLocalizedClearWarn">—</td></tr>
+              <tr><th scope="row">Capacity-saturated cooling surge duration</th><td id="recUniformSatDur">—</td><td id="recLocalizedSatDur">—</td></tr>
+              <tr><th scope="row">Final 24 h max / mean temp</th><td id="recUniformFinal">—</td><td id="recLocalizedFinal">—</td></tr>
+              <tr><th scope="row">Energy balance residual</th><td id="recUniformResidual">—</td><td id="recLocalizedResidual">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sensor Telemetry Detection & Built-in Safety Gate -->
+      <div class="ops-grid">
+        <section class="ops-card" aria-labelledby="telemetry-title">
+          <div class="ops-card-head">
+            <h3 id="telemetry-title">Sensor telemetry detection</h3>
+            <span id="telemetryStatusBadge" class="badge-chip ok">ALL FRESH</span>
+          </div>
+          <p class="ops-sub" id="telemetrySummaryText">
+            12 virtual hall sensors + CRAH probes sample the field for airflow collapse, positive dT/dt spikes, threshold crossings, and dropouts.
+          </p>
+          <div class="telemetry-table-wrap">
+            <table class="ops-table" aria-label="Live sensor telemetry detection table">
+              <thead>
+                <tr>
+                  <th>Sensor</th>
+                  <th>Grid (x,y)</th>
+                  <th>Inlet</th>
+                  <th>dT/dt</th>
+                  <th>Airflow</th>
+                  <th>Fan Health</th>
+                  <th>Detection</th>
+                </tr>
+              </thead>
+              <tbody id="telemetryTableBody"></tbody>
+            </table>
+          </div>
+          <ul id="telemetryEventFeed" class="event-feed" aria-label="Sensor telemetry detection log"></ul>
+        </section>
+
+        <section class="ops-card" aria-labelledby="safety-gate-title">
+          <div class="ops-card-head">
+            <h3 id="safety-gate-title">Built-in safety rules (setpoint lock)</h3>
+            <span id="safetyGateBadge" class="badge-chip ok">UNLOCKED</span>
+          </div>
+          <p class="ops-sub" id="safetyGateSummary">
+            Automatically blocks any setpoint increase whenever cooling is interrupted, recovering, hot (≥ 27 °C), forecast-breaching, or stale. Lowering the setpoint remains allowed.
+          </p>
+          <ul id="safetyRulesList" class="rule-list" aria-label="Built-in safety rules checklist"></ul>
+        </section>
+      </div>
+
+      <!-- Triage Map for Operators -->
+      <section class="ops-card" style="margin-top:14px;" aria-labelledby="triage-map-title">
+        <div class="ops-card-head">
+          <h3 id="triage-map-title">Triage map for operators</h3>
+          <span id="triageSummaryBadge" class="badge-chip ok">0 P1 · 0 P2</span>
+        </div>
+        <p class="ops-sub">
+          Prioritized floor map &amp; action queue pairing spatial thermal risk with sensor telemetry, ETA to warning/critical limits, and immediate operator actions.
+        </p>
+        <div class="triage-canvas-wrap">
+          <canvas id="triageMapCanvas" role="img" aria-label="Operator triage floor map showing thermal risk tiers, CRAH cooling banks, and P1 through P4 sensor pins"></canvas>
+        </div>
+        <div class="triage-legend" aria-label="Operator triage legend">
+          <span><i class="triage-swatch" style="background:#16a34a;"></i> P4 Headroom (&lt; 24 °C)</span>
+          <span><i class="triage-swatch" style="background:#eab308;"></i> P3 Watch (24–27 °C / Stale)</span>
+          <span><i class="triage-swatch" style="background:#f97316;"></i> P2 Warning (27–32 °C / Cooling Fault)</span>
+          <span><i class="triage-swatch" style="background:#dc2626;"></i> P1 Critical (≥ 32 °C / Immediate)</span>
+          <span><i class="triage-swatch" style="background:#64748b;"></i> Stale / Offline Sensor</span>
+        </div>
+        <div class="triage-table-wrap">
+          <table class="ops-table" aria-label="Operator triage priority queue">
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Sensor / Unit</th>
+                <th>Loc (x,y)</th>
+                <th>Temp &amp; Slope</th>
+                <th>ETA Limit</th>
+                <th>Operator Action</th>
+              </tr>
+            </thead>
+            <tbody id="triageQueueBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- How the Hall Recovers After Cooling Returns -->
+      <section class="ops-card" style="margin-top:14px;" aria-labelledby="recovery-panel-title">
+        <div class="ops-card-head">
+          <h3 id="recovery-panel-title">How the hall recovers after cooling returns</h3>
+          <span id="recoveryPhaseBadge" class="badge-chip info">STANDBY</span>
+        </div>
+        <p class="ops-sub" id="recoveryNarrative">
+          When cooling returns, demand pins at 100% capacity. Uniform Cooling clears heat evenly across all 600 cells; Localized Cooling chills perimeter columns (x=0, 29) first while interior racks lag behind via diffusion.
+        </p>
+        <div class="recovery-stages" id="recoveryStages">
+          <div class="recovery-stage" data-stage="1"><strong>1. Cooling Restored</strong>CRAH/plant ramps back; capacity pins at 100%.</div>
+          <div class="recovery-stage" data-stage="2"><strong>2. Thermal Lag</strong>Perimeter vs interior rack diffusion clearance.</div>
+          <div class="recovery-stage" data-stage="3"><strong>3. Threshold Clear</strong>Peak drops below Critical (32 °C) &amp; Warning (27 °C).</div>
+          <div class="recovery-stage" data-stage="4"><strong>4. Safety Unlock</strong>Headroom restored; setpoint lock re-opens.</div>
+        </div>
+        <div class="recovery-kpis">
+          <div class="recovery-kpi"><span>Outage Peak Temp</span><strong id="recKpiOutagePeak">—</strong></div>
+          <div class="recovery-kpi"><span>Post-Return Peak (Lag)</span><strong id="recKpiPostPeak">—</strong></div>
+          <div class="recovery-kpi"><span>Clear Warning (&lt; 27 °C)</span><strong id="recKpiClearWarn">—</strong></div>
+          <div class="recovery-kpi"><span>Recovery Surge Energy</span><strong id="recKpiSurgeEnergy">—</strong></div>
+        </div>
+      </section>
+
       <section id="validation" class="validation pending" aria-live="polite">
         <h3>Notebook baseline comparison</h3>
         <p id="validationResult">Available when a simulation run finishes.</p>
@@ -803,7 +1325,53 @@
       temperatureChartTitle: document.getElementById("temperatureChartTitle"),
       temperatureChartDescription: document.getElementById("temperatureChartDescription"),
       coolingChartTitle: document.getElementById("coolingChartTitle"),
-      coolingChartDescription: document.getElementById("coolingChartDescription")
+      coolingChartDescription: document.getElementById("coolingChartDescription"),
+      coolingDistributionNote: document.getElementById("coolingDistributionNote"),
+      interruptionMode: document.getElementById("interruptionMode"),
+      scheduledFaultControls: document.getElementById("scheduledFaultControls"),
+      interruptionStart: document.getElementById("interruptionStart"),
+      interruptionStartValue: document.getElementById("interruptionStartValue"),
+      interruptionDuration: document.getElementById("interruptionDuration"),
+      interruptionDurationValue: document.getElementById("interruptionDurationValue"),
+      restartRampMin: document.getElementById("restartRampMin"),
+      restartRampMinValue: document.getElementById("restartRampMinValue"),
+      interruptToggleButton: document.getElementById("interruptToggleButton"),
+      staleSensorButton: document.getElementById("staleSensorButton"),
+      fanFaultTarget: document.getElementById("fanFaultTarget"),
+      fanPrewarnButton: document.getElementById("fanPrewarnButton"),
+      fanDamageButton: document.getElementById("fanDamageButton"),
+      faultStateBadge: document.getElementById("faultStateBadge"),
+      setpointSafetyPill: document.getElementById("setpointSafetyPill"),
+      setpointBlockAlert: document.getElementById("setpointBlockAlert"),
+      compareRecoveryButton: document.getElementById("compareRecoveryButton"),
+      recoveryComparisonCard: document.getElementById("recoveryComparisonCard"),
+      recoveryComparisonStatus: document.getElementById("recoveryComparisonStatus"),
+      recoveryComparisonScale: document.getElementById("recoveryComparisonScale"),
+      recoveryHeatmapUniformOutage: document.getElementById("recoveryHeatmapUniformOutage"),
+      recoveryHeatmapLocalizedOutage: document.getElementById("recoveryHeatmapLocalizedOutage"),
+      recoveryHeatmapUniformFinal: document.getElementById("recoveryHeatmapUniformFinal"),
+      recoveryHeatmapLocalizedFinal: document.getElementById("recoveryHeatmapLocalizedFinal"),
+      opsBanner: document.getElementById("opsBanner"),
+      opsBannerTitle: document.getElementById("opsBannerTitle"),
+      opsBannerSub: document.getElementById("opsBannerSub"),
+      opsBannerBadge: document.getElementById("opsBannerBadge"),
+      telemetryStatusBadge: document.getElementById("telemetryStatusBadge"),
+      telemetrySummaryText: document.getElementById("telemetrySummaryText"),
+      telemetryTableBody: document.getElementById("telemetryTableBody"),
+      telemetryEventFeed: document.getElementById("telemetryEventFeed"),
+      safetyGateBadge: document.getElementById("safetyGateBadge"),
+      safetyGateSummary: document.getElementById("safetyGateSummary"),
+      safetyRulesList: document.getElementById("safetyRulesList"),
+      triageSummaryBadge: document.getElementById("triageSummaryBadge"),
+      triageMapCanvas: document.getElementById("triageMapCanvas"),
+      triageQueueBody: document.getElementById("triageQueueBody"),
+      recoveryPhaseBadge: document.getElementById("recoveryPhaseBadge"),
+      recoveryNarrative: document.getElementById("recoveryNarrative"),
+      recoveryStages: document.getElementById("recoveryStages"),
+      recKpiOutagePeak: document.getElementById("recKpiOutagePeak"),
+      recKpiPostPeak: document.getElementById("recKpiPostPeak"),
+      recKpiClearWarn: document.getElementById("recKpiClearWarn"),
+      recKpiSurgeEnergy: document.getElementById("recKpiSurgeEnergy")
     };
 
     const state = {
@@ -1014,23 +1582,23 @@
         (MODEL.maximumServerPower - MODEL.idleServerPower) * workload;
     }
 
-    function coolingDemand(temperature, coolingCapacity) {
+    function coolingDemand(temperature, coolingCapacity, availability = 1) {
       return Math.min(
-        coolingCapacity,
-        MODEL.coolingResponse * Math.max(temperature - MODEL.setpointTemperature, 0)
+        coolingCapacity * availability,
+        MODEL.coolingResponse * availability * Math.max(temperature - MODEL.setpointTemperature, 0)
       );
     }
 
-    function netHeatRate(temperature, workload, ambientTemperature, coolingCapacity) {
+    function netHeatRate(temperature, workload, ambientTemperature, coolingCapacity, availability = 1) {
       const passiveHeatLoss =
         MODEL.passiveConductance * (temperature - ambientTemperature);
       return serverHeat(workload) -
-        coolingDemand(temperature, coolingCapacity) -
+        coolingDemand(temperature, coolingCapacity, availability) -
         passiveHeatLoss;
     }
 
-    function recordCurrentState(parameters) {
-      const cooling = coolingDemand(state.temperature, parameters.coolingCapacity);
+    function recordCurrentState(parameters, availability = 1) {
+      const cooling = coolingDemand(state.temperature, parameters.coolingCapacity, availability);
       state.times.push(state.time);
       state.temperatures.push(state.temperature);
       state.coolingDemands.push(cooling);
@@ -1039,12 +1607,14 @@
     }
 
     function advanceOneStep(parameters) {
-      const currentCooling = coolingDemand(state.temperature, parameters.coolingCapacity);
+      const availability = computeCoolingAvailability(state.time, "uniform");
+      const currentCooling = coolingDemand(state.temperature, parameters.coolingCapacity, availability.globalFactor);
       const rate = netHeatRate(
         state.temperature,
         parameters.workload,
         parameters.ambientTemperature,
-        parameters.coolingCapacity
+        parameters.coolingCapacity,
+        availability.globalFactor
       );
 
       // Forward Euler uses the current-state rate and the fixed 10-second step.
@@ -1052,7 +1622,9 @@
       state.time = Math.min(state.time + MODEL.timeStep, MODEL.duration);
       state.maximumTemperature = Math.max(state.maximumTemperature, state.temperature);
       state.maximumCooling = Math.max(state.maximumCooling, currentCooling);
-      recordCurrentState(parameters);
+      updateFaultTracking(state.time, state.temperature - 273.15, currentCooling, parameters.coolingCapacity, availability, MODEL.timeStep);
+      const nextAvailability = computeCoolingAvailability(state.time, "uniform");
+      recordCurrentState(parameters, nextAvailability.globalFactor);
     }
 
     function updateControlLabels() {
@@ -1060,6 +1632,9 @@
       elements.ambientValue.textContent = `${Number(elements.ambient.value).toFixed(1)} °C`;
       elements.capacityValue.textContent = `${Number(elements.capacity.value).toFixed(1)} kW thermal`;
       elements.setpointValue.textContent = `${elements.setpoint.valueAsNumber.toFixed(1)} °C`;
+      elements.interruptionStartValue.textContent = `${Number(elements.interruptionStart.value).toFixed(1)} h`;
+      elements.interruptionDurationValue.textContent = `${Number(elements.interruptionDuration.value).toFixed(1)} h`;
+      elements.restartRampMinValue.textContent = `${Number(elements.restartRampMin.value)} min`;
     }
 
     function updateSingleZoneSettingsStatus() {
@@ -1086,7 +1661,8 @@
     }
 
     function updateOutputs(parameters) {
-      const cooling = coolingDemand(state.temperature, parameters.coolingCapacity);
+      const availability = computeCoolingAvailability(state.time, "uniform");
+      const cooling = coolingDemand(state.temperature, parameters.coolingCapacity, availability.globalFactor);
       const reachedCapacity = state.maximumCooling >= parameters.coolingCapacity - 1e-8;
 
       elements.time.textContent = `${(state.time / 3600).toFixed(2)} h`;
@@ -1100,6 +1676,7 @@
         (reachedCapacity ? "reached" : "not reached");
       elements.capacityStatus.className =
         `metric-value ${reachedCapacity ? "capacity-reached" : "capacity-not-reached"}`;
+      renderOperationsPanels();
     }
 
     function drawAxes(context, width, height, margin, xMax, yMin, yMax, yLabel) {
@@ -1339,7 +1916,192 @@
         : UNIFORM_COOLING_WEIGHTS;
     }
 
-    function spatialRates(temperature, configuration) {
+    const VIRTUAL_SENSORS = Object.freeze([
+      { id: "A1", zoneId: "zone-a", unit: "CRAH-A1", role: "App Tier", col: 2, row: 4 },
+      { id: "A2", zoneId: "zone-a", unit: "CRAH-A1", role: "Cache Node", col: 4, row: 6 },
+      { id: "A3", zoneId: "zone-a", unit: "CRAH-A1", role: "Backup Storage", col: 25, row: 6 },
+      { id: "A4", zoneId: "zone-a", unit: "CRAH-A1", role: "Network Core", col: 27, row: 4 },
+      { id: "B1", zoneId: "zone-b", unit: "CRAH-B1", role: "Web Proxy", col: 5, row: 9 },
+      { id: "B2", zoneId: "zone-b", unit: "CRAH-B1", role: "API Cluster", col: 7, row: 10 },
+      { id: "B3", zoneId: "zone-b", unit: "CRAH-B1", role: "Primary DB", col: 22, row: 10 },
+      { id: "B4", zoneId: "zone-b", unit: "CRAH-B1", role: "Queue Broker", col: 24, row: 9 },
+      { id: "C1", zoneId: "zone-c", unit: "CRAH-C1", role: "GPU Node 1", col: 5, row: 13 },
+      { id: "C2", zoneId: "zone-c", unit: "CRAH-C1", role: "GPU Node 2", col: 7, row: 14 },
+      { id: "C3", zoneId: "zone-c", unit: "CRAH-C1", role: "GPU Node 3", col: 22, row: 14 },
+      { id: "C4", zoneId: "zone-c", unit: "CRAH-C1", role: "GPU Node 4", col: 24, row: 13 }
+    ]);
+
+    const faultState = {
+      mode: "none", // "none" | "scheduled_full" | "scheduled_west" | "manual"
+      startHours: 6.0,
+      durationHours: 2.0,
+      restartRampMin: 10,
+      manualInterrupted: false,
+      manualRestoredAtS: null,
+      staleSensorId: null,
+      degradingFanId: null,
+      damagedFanId: null,
+      outageActive: false,
+      hasBeenInterrupted: false,
+      outageStartedAtS: null,
+      restoredAtS: null,
+      peakOutageTempC: null,
+      postReturnPeakTempC: null,
+      clearedCriticalAtS: null,
+      clearedWarningAtS: null,
+      stabilizedAtS: null,
+      recoverySurgeJ: 0,
+      prevSensorTemps: {},
+      eventLog: [],
+      loggedKeys: new Set(),
+      lastSafeSetpointC: 24.0
+    };
+
+    function logTelemetryEvent(severity, code, message, timeS) {
+      const hourText = `${(timeS / 3600).toFixed(2)}h`;
+      faultState.eventLog.unshift({
+        timeText: hourText,
+        severity,
+        code,
+        message
+      });
+      if (faultState.eventLog.length > 30) faultState.eventLog.length = 30;
+    }
+
+    function computeCoolingAvailability(timeS, coolingDistribution, overrideFault = null) {
+      const cfg = overrideFault || faultState;
+      const mode = cfg.mode;
+      const startS = cfg.startHours * 3600;
+      const endS = startS + cfg.durationHours * 3600;
+      const rampS = cfg.restartRampMin * 60;
+
+      if (cfg.manualInterrupted) {
+        const isLocalizedWest = mode === "scheduled_west" && coolingDistribution === "localized";
+        const isBrownout = mode === "scheduled_west" && coolingDistribution !== "localized";
+        return {
+          interrupted: true,
+          ramping: false,
+          westFactor: isLocalizedWest ? 0 : isBrownout ? 0.5 : 0,
+          eastFactor: isLocalizedWest ? 1 : isBrownout ? 0.5 : 0,
+          globalFactor: isLocalizedWest || isBrownout ? 0.5 : 0
+        };
+      }
+
+      if (cfg.manualRestoredAtS !== null && timeS >= cfg.manualRestoredAtS && rampS > 0 && timeS < cfg.manualRestoredAtS + rampS) {
+        const frac = Math.max(0, Math.min(1, (timeS - cfg.manualRestoredAtS) / rampS));
+        return {
+          interrupted: false,
+          ramping: true,
+          westFactor: frac,
+          eastFactor: 1,
+          globalFactor: frac
+        };
+      }
+
+      if (mode === "scheduled_full" || mode === "scheduled_west") {
+        const isLocalizedWest = mode === "scheduled_west" && coolingDistribution === "localized";
+        const isBrownout = mode === "scheduled_west" && coolingDistribution !== "localized";
+        if (timeS >= startS && timeS < endS) {
+          return {
+            interrupted: true,
+            ramping: false,
+            westFactor: isLocalizedWest ? 0 : isBrownout ? 0.5 : 0,
+            eastFactor: isLocalizedWest ? 1 : isBrownout ? 0.5 : 0,
+            globalFactor: isLocalizedWest || isBrownout ? 0.5 : 0
+          };
+        }
+        if (timeS >= endS && rampS > 0 && timeS < endS + rampS) {
+          const frac = Math.max(0, Math.min(1, (timeS - endS) / rampS));
+          const minWest = isLocalizedWest ? 0 : isBrownout ? 0.5 : 0;
+          const minEast = isLocalizedWest ? 1 : isBrownout ? 0.5 : 0;
+          const minGlobal = isLocalizedWest || isBrownout ? 0.5 : 0;
+          return {
+            interrupted: false,
+            ramping: true,
+            westFactor: minWest + (1 - minWest) * frac,
+            eastFactor: minEast + (1 - minEast) * frac,
+            globalFactor: minGlobal + (1 - minGlobal) * frac
+          };
+        }
+      }
+
+      return { interrupted: false, ramping: false, westFactor: 1, eastFactor: 1, globalFactor: 1 };
+    }
+
+    function resetFaultRuntimeTracking() {
+      faultState.manualInterrupted = false;
+      faultState.degradingFanId = null;
+      faultState.damagedFanId = null;
+      faultState.outageActive = false;
+      faultState.hasBeenInterrupted = false;
+      faultState.outageStartedAtS = null;
+      faultState.restoredAtS = null;
+      faultState.manualRestoredAtS = null;
+      faultState.peakOutageTempC = null;
+      faultState.postReturnPeakTempC = null;
+      faultState.clearedCriticalAtS = null;
+      faultState.clearedWarningAtS = null;
+      faultState.stabilizedAtS = null;
+      faultState.recoverySurgeJ = 0;
+      faultState.prevSensorTemps = {};
+      faultState.eventLog = [];
+      faultState.loggedKeys = new Set();
+    }
+
+    function updateFaultTracking(timeS, peakTempC, deliveredCoolingW, capacityW, availability, dtS) {
+      if (availability.interrupted) {
+        if (!faultState.outageActive) {
+          faultState.outageActive = true;
+          faultState.hasBeenInterrupted = true;
+          faultState.outageStartedAtS = timeS;
+          faultState.restoredAtS = null;
+          faultState.postReturnPeakTempC = null;
+          faultState.clearedCriticalAtS = null;
+          faultState.clearedWarningAtS = null;
+          faultState.stabilizedAtS = null;
+          logTelemetryEvent(
+            "crit",
+            "COOLING_INTERRUPTED",
+            `Sensor telemetry detected cooling loss (${Math.round(availability.globalFactor * 100)}% plant capacity). Safety gate locked against setpoint increases.`,
+            timeS
+          );
+        }
+        faultState.peakOutageTempC = faultState.peakOutageTempC === null
+          ? peakTempC
+          : Math.max(faultState.peakOutageTempC, peakTempC);
+      } else {
+        if (faultState.outageActive) {
+          faultState.outageActive = false;
+          faultState.restoredAtS = timeS;
+          faultState.postReturnPeakTempC = peakTempC;
+          logTelemetryEvent(
+            "info",
+            "COOLING_RETURNED",
+            `Cooling returned (${availability.ramping ? "ramping up" : "full capacity"}). Monitoring hall recovery and thermal lag.`,
+            timeS
+          );
+        } else if (faultState.hasBeenInterrupted && faultState.restoredAtS !== null) {
+          faultState.postReturnPeakTempC = Math.max(faultState.postReturnPeakTempC ?? peakTempC, peakTempC);
+          if (deliveredCoolingW >= capacityW * 0.95) {
+            faultState.recoverySurgeJ += deliveredCoolingW * dtS;
+          }
+          if (faultState.clearedCriticalAtS === null && (faultState.postReturnPeakTempC >= 32 || faultState.peakOutageTempC >= 32) && peakTempC < 32) {
+            faultState.clearedCriticalAtS = timeS;
+            logTelemetryEvent("info", "CRITICAL_CLEARED", `Peak temperature dropped below 32.0 °C critical limit after ${((timeS - faultState.restoredAtS) / 60).toFixed(1)} min.`, timeS);
+          }
+          if (faultState.clearedWarningAtS === null && (faultState.postReturnPeakTempC >= 27 || faultState.peakOutageTempC >= 27) && peakTempC < 27) {
+            faultState.clearedWarningAtS = timeS;
+            logTelemetryEvent("info", "WARNING_CLEARED", `Peak temperature dropped below 27.0 °C warning limit after ${((timeS - faultState.restoredAtS) / 60).toFixed(1)} min.`, timeS);
+          }
+          if (faultState.stabilizedAtS === null && peakTempC < 25.0 && !availability.ramping && deliveredCoolingW < capacityW * 0.95) {
+            faultState.stabilizedAtS = timeS;
+            logTelemetryEvent("ok", "HALL_RECOVERED", `Hall thermally stabilized (${peakTempC.toFixed(1)} °C). Built-in safety gate re-evaluates headroom.`, timeS);
+          }
+        }
+      }
+    }
+
+    function spatialRates(temperature, configuration, runtimeCooling = null) {
       const { workload, coolingCapacity, setpointTemperature, ambientTemperature,
         serverDistribution, coolingDistribution } = validateSpatialConfiguration(configuration);
       validateSpatialField(temperature);
@@ -1354,6 +2116,25 @@
         getServerHeatWeights(serverDistribution),
         "Server heat weights"
       );
+      const hasRuntimeMod = runtimeCooling !== null && (
+        runtimeCooling.westFactor !== 1 ||
+        runtimeCooling.eastFactor !== 1 ||
+        runtimeCooling.globalFactor !== 1
+      );
+      const effectiveCapacity = hasRuntimeMod
+        ? coolingCapacity * runtimeCooling.globalFactor
+        : coolingCapacity;
+
+      const cellAvail = (col) => {
+        if (!hasRuntimeMod) return 1;
+        if (coolingDistribution === "localized") {
+          if (col === 0) return runtimeCooling.westFactor;
+          if (col === SPATIAL_MODEL.cellsX - 1) return runtimeCooling.eastFactor;
+          return 0;
+        }
+        return runtimeCooling.globalFactor;
+      };
+
       const netDensity = createSpatialField(0);
       const laplacian = spatialLaplacian(temperature);
       const arealCapacity = spatialArealCapacity();
@@ -1366,7 +2147,7 @@
 
       for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
         for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
-          const localRequest = MODEL.coolingResponse * coolingWeights[row][col] *
+          const localRequest = MODEL.coolingResponse * coolingWeights[row][col] * cellAvail(col) *
             Math.max(temperature[row][col] - setpointTemperature, 0);
           totalCoolingRequest += localRequest;
           meanTemperature += temperature[row][col];
@@ -1380,14 +2161,14 @@
       }
       const capacityFactor = totalCoolingRequest === 0
         ? 1
-        : Math.min(1, coolingCapacity / totalCoolingRequest);
+        : Math.min(1, effectiveCapacity / totalCoolingRequest);
       let totalItHeat = 0;
       let totalCooling = 0;
       let totalPassive = 0;
       for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
         for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
           const sourceDensity = itPower * serverWeights[row][col] / cellArea;
-          const coolingRequest = MODEL.coolingResponse * coolingWeights[row][col] *
+          const coolingRequest = MODEL.coolingResponse * coolingWeights[row][col] * cellAvail(col) *
             Math.max(temperature[row][col] - setpointTemperature, 0);
           const coolingDensity =
             capacityFactor * coolingRequest / cellArea;
@@ -1455,8 +2236,8 @@
       return 1 / rate;
     }
 
-    function advanceSpatialField(temperature, configuration) {
-      const rates = spatialRates(temperature, configuration);
+    function advanceSpatialField(temperature, configuration, runtimeCooling = null) {
+      const rates = spatialRates(temperature, configuration, runtimeCooling);
       const dtOverCapacity = SPATIAL_MODEL.timeStep / spatialArealCapacity();
       const next = createSpatialField(0);
       for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
@@ -1552,7 +2333,11 @@
       spatialState.integratedCoolingJ = 0;
       spatialState.integratedPassiveJ = 0;
       spatialState.verification = verification;
+      resetFaultRuntimeTracking();
+      faultState.lastSafeSetpointC = configuration.setpointTemperature - 273.15;
       elements.compareHeatDistributionsButton.disabled = false;
+      elements.compareRecoveryButton.disabled = false;
+      elements.setpointBlockAlert.hidden = true;
       recordSpatialCurrentState(initialRates);
       updateControlLabels();
       updateSpatialSettingsStatus();
@@ -2046,7 +2831,8 @@
 
     function updateSpatialOutputs() {
       const configuration = spatialState.configuration;
-      const rates = spatialRates(spatialState.temperature, configuration);
+      const availability = computeCoolingAvailability(spatialState.time, configuration.coolingDistribution);
+      const rates = spatialRates(spatialState.temperature, configuration, availability);
       const reachedCapacity = spatialState.maximumCooling >=
         configuration.coolingCapacity - 1e-8;
       elements.time.textContent = `${(spatialState.time / 3600).toFixed(2)} h`;
@@ -2076,6 +2862,7 @@
         (reachedCapacity ? "reached" : "not reached");
       elements.capacityStatus.className =
         `metric-value ${reachedCapacity ? "capacity-reached" : "capacity-not-reached"}`;
+      renderOperationsPanels(rates, availability);
     }
 
     function drawSpatialCharts() {
@@ -2250,7 +3037,8 @@
 
     function finishSpatialVerification() {
       const configuration = spatialState.configuration;
-      const finalRates = spatialRates(spatialState.temperature, configuration);
+      const availability = computeCoolingAvailability(spatialState.time, configuration.coolingDistribution);
+      const finalRates = spatialRates(spatialState.temperature, configuration, availability);
       const storedEnergyJ = MODEL.thermalCapacity *
         (finalRates.meanTemperature - SPATIAL_MODEL.initialTemperature);
       const energyResidualJ = storedEnergyJ -
@@ -2270,7 +3058,7 @@
           spatialState.coolingDemands.every(Number.isFinite),
         energyBalanceWithinTolerance: Math.abs(energyResidualJ) <= SPATIAL_TOLERANCES.energyJ
       };
-      if (!isSpatialBaseline(configuration)) {
+      if (!isSpatialBaseline(configuration) || faultState.hasBeenInterrupted || faultState.mode !== "none") {
         const passed = Object.values(checks).every(Boolean);
         elements.validation.classList.toggle("pending", !passed);
         elements.validation.querySelector("h3").textContent =
@@ -2390,8 +3178,11 @@
 
     function advanceSpatialOneStep() {
       const configuration = spatialState.configuration;
-      const { next, rates } = advanceSpatialField(spatialState.temperature, configuration);
-      const nextRates = spatialRates(next, configuration);
+      const availability = computeCoolingAvailability(spatialState.time, configuration.coolingDistribution);
+      const { next, rates } = advanceSpatialField(spatialState.temperature, configuration, availability);
+      const nextTime = Math.min(spatialState.time + SPATIAL_MODEL.timeStep, SPATIAL_MODEL.duration);
+      const nextAvailability = computeCoolingAvailability(nextTime, configuration.coolingDistribution);
+      const nextRates = spatialRates(next, configuration, nextAvailability);
       const integratedItJ = spatialState.integratedItJ + rates.itHeatW * SPATIAL_MODEL.timeStep;
       const integratedCoolingJ = spatialState.integratedCoolingJ + rates.coolingW * SPATIAL_MODEL.timeStep;
       const integratedPassiveJ = spatialState.integratedPassiveJ + rates.passiveW * SPATIAL_MODEL.timeStep;
@@ -2402,8 +3193,14 @@
       spatialState.integratedCoolingJ = integratedCoolingJ;
       spatialState.integratedPassiveJ = integratedPassiveJ;
       spatialState.temperature = next;
-      spatialState.time = Math.min(
-        spatialState.time + SPATIAL_MODEL.timeStep, SPATIAL_MODEL.duration
+      spatialState.time = nextTime;
+      updateFaultTracking(
+        nextTime,
+        nextRates.maximumTemperature - 273.15,
+        nextRates.coolingW,
+        configuration.coolingCapacity,
+        nextAvailability,
+        SPATIAL_MODEL.timeStep
       );
       recordSpatialCurrentState(nextRates);
     }
@@ -2463,6 +3260,15 @@
         elements.serverDistribution.value !== "localized";
       elements.coolingLegend.hidden = !spatial ||
         elements.coolingDistribution.value !== "localized";
+      if (elements.coolingDistributionNote) {
+        elements.coolingDistributionNote.innerHTML =
+          elements.coolingDistribution.value === "localized"
+            ? "<strong>Localized Cooling:</strong> perimeter CRAH columns at West (x=0) &amp; East (x=29), 1/40 weight each. Interior racks rely on diffusion—outages spike hotspots sharply and post-return cooling exhibits interior thermal lag."
+            : "<strong>Uniform Cooling:</strong> distributed across all 600 cells (1/600 weight each). Interruptions affect the hall evenly; when cooling returns, every cell cools directly with minimal thermal lag.";
+      }
+      elements.scheduledFaultControls.hidden =
+        elements.interruptionMode.value !== "scheduled_full" &&
+        elements.interruptionMode.value !== "scheduled_west";
       elements.temperatureRangeMetric.hidden = !spatial;
       elements.hotspotMetric.hidden = !spatial;
       elements.capacityUtilizationMetric.hidden = !spatial;
@@ -2640,6 +3446,8 @@
       state.coolingDemands = [];
 
       recordCurrentState(configuration);
+      resetFaultRuntimeTracking();
+      faultState.lastSafeSetpointC = MODEL.setpointTemperature - 273.15;
       updateControlLabels();
       updateSingleZoneSettingsStatus();
       updateOutputs(configuration);
@@ -2699,6 +3507,869 @@
       }
     }
 
+    function currentRecoveryStage(availability, maxTempC, deliveredW, capacityW) {
+      if (availability.interrupted) return "interrupted";
+      if (!faultState.hasBeenInterrupted || faultState.restoredAtS === null) return "normal";
+      if (availability.ramping || maxTempC >= 27.0 || deliveredW >= capacityW * 0.98) {
+        return "recovering_saturated";
+      }
+      if (maxTempC >= 25.0 && faultState.stabilizedAtS === null) {
+        return "recovering_stabilizing";
+      }
+      return "recovered";
+    }
+
+    function getBoostedNeighborsForDamaged(damagedId) {
+      if (!damagedId) return [];
+      const dmg = VIRTUAL_SENSORS.find(s => s.id === damagedId);
+      if (!dmg) return [];
+      return VIRTUAL_SENSORS
+        .filter(s => s.zoneId === dmg.zoneId && s.id !== dmg.id && s.id !== faultState.staleSensorId)
+        .sort((a, b) => (Math.abs(a.col - dmg.col) + Math.abs(a.row - dmg.row)) - (Math.abs(b.col - dmg.col) + Math.abs(b.row - dmg.row)))
+        .slice(0, 2)
+        .map(s => s.id);
+    }
+
+    function sampleVirtualSensors(timeS, availability, recoveryStage) {
+      const spatial = currentMode() === "spatial";
+      const coolingDist = spatial ? spatialState.configuration.coolingDistribution : "uniform";
+      const field = spatial ? spatialState.temperature : null;
+      const singleTempC = state.temperature - 273.15;
+      const boostedIds = getBoostedNeighborsForDamaged(faultState.damagedFanId);
+
+      return VIRTUAL_SENSORS.map((sensor) => {
+        const isStale = faultState.staleSensorId === sensor.id;
+        const isFanDamaged = !isStale && faultState.damagedFanId === sensor.id;
+        const isFanDegrading = !isStale && !isFanDamaged && faultState.degradingFanId === sensor.id;
+        const isFanBoosted = !isStale && !isFanDamaged && boostedIds.includes(sensor.id);
+
+        const tempC = spatial ? field[sensor.row][sensor.col] - 273.15 : singleTempC;
+        const prev = faultState.prevSensorTemps[sensor.id];
+        let dTPerMin = 0;
+        if (prev && timeS > prev.timeS) {
+          dTPerMin = ((tempC - prev.tempC) / (timeS - prev.timeS)) * 60;
+        }
+        if (!prev || timeS > prev.timeS) {
+          faultState.prevSensorTemps[sensor.id] = { tempC, timeS };
+        }
+
+        const localBankFactor = coolingDist === "localized"
+          ? (sensor.col < 15 ? availability.westFactor : availability.eastFactor)
+          : availability.globalFactor;
+        let airflowPct = isStale
+          ? null
+          : Math.round((coolingDist === "localized" ? 12 + 80 * localBankFactor : 8 + 84 * localBankFactor));
+
+        let fanHealthPct = isStale ? 50 : 95;
+        let fanStatus = "healthy";
+        let fanBadge = "ok";
+        let fanLabel = "Healthy (95%)";
+
+        if (isFanDamaged) {
+          fanHealthPct = 12;
+          fanStatus = "damaged";
+          fanBadge = "crit";
+          fanLabel = "Damaged (12%)";
+          if (airflowPct !== null) airflowPct = Math.max(28, Math.round(airflowPct * 0.52));
+        } else if (isFanBoosted) {
+          fanHealthPct = 98;
+          fanStatus = "boosted";
+          fanBadge = "info";
+          fanLabel = "Boosted (100% RPM)";
+          if (airflowPct !== null) airflowPct = Math.min(100, airflowPct + 20);
+        } else if (isFanDegrading) {
+          fanHealthPct = 64;
+          fanStatus = "degrading";
+          fanBadge = "warn";
+          fanLabel = "Pre-Warn (64%)";
+          if (airflowPct !== null) airflowPct = Math.max(40, airflowPct - 8);
+        }
+
+        let detection = "NOMINAL";
+        let detectionBadge = "ok";
+        let detectionText = "Nominal";
+
+        if (isStale) {
+          detection = "STALE";
+          detectionBadge = "stale";
+          detectionText = "Stale / No heartbeat";
+        } else if (isFanDamaged) {
+          detection = "FAN_DAMAGED";
+          detectionBadge = "crit";
+          detectionText = `Fan damaged · ${boostedIds.join(",")} boosted`;
+        } else if (airflowPct < 45) {
+          detection = "COOLING_LOSS";
+          detectionBadge = "crit";
+          detectionText = `Cooling loss (${airflowPct}% flow)`;
+        } else if (tempC >= 32.0) {
+          detection = "CRITICAL";
+          detectionBadge = "crit";
+          detectionText = `Critical ≥32°C`;
+        } else if (tempC >= 27.0) {
+          detection = "WARNING";
+          detectionBadge = "warn";
+          detectionText = `Warning ≥27°C`;
+        } else if (isFanDegrading) {
+          detection = "FAN_PRE_WARNING";
+          detectionBadge = "warn";
+          detectionText = `Fan pre-warning (${fanHealthPct}%)`;
+        } else if (isFanBoosted) {
+          detection = "FAN_BOOST_ACTIVE";
+          detectionBadge = "info";
+          detectionText = `Boosted for ${faultState.damagedFanId}`;
+        } else if (dTPerMin >= 0.08) {
+          detection = "RAPID_RISE";
+          detectionBadge = "warn";
+          detectionText = `Rapid rise (+${dTPerMin.toFixed(2)}°C/m)`;
+        } else if (recoveryStage === "recovering_saturated" || recoveryStage === "recovering_stabilizing") {
+          detection = "RECOVERING";
+          detectionBadge = "info";
+          detectionText = `Recovering (${dTPerMin.toFixed(2)}°C/m)`;
+        }
+
+        const headroomC = 27.0 - tempC;
+        const slopeForEta = Math.max(dTPerMin, 0);
+        const etaWarningMin = tempC >= 27.0 ? 0 : slopeForEta > 0.01 ? (27.0 - tempC) / slopeForEta : null;
+        const etaCriticalMin = tempC >= 32.0 ? 0 : slopeForEta > 0.01 ? (32.0 - tempC) / slopeForEta : null;
+
+        let priority = "P4";
+        let priorityBadge = "ok";
+        if (detection === "CRITICAL" || (detection === "COOLING_LOSS" && tempC >= 27.0)) {
+          priority = "P1";
+          priorityBadge = "crit";
+        } else if (
+          detection === "WARNING" ||
+          detection === "COOLING_LOSS" ||
+          isFanDamaged ||
+          (etaWarningMin !== null && etaWarningMin <= 20)
+        ) {
+          priority = "P2";
+          priorityBadge = "warn";
+        } else if (isStale || isFanDegrading || tempC >= 24.0 || detection === "RAPID_RISE") {
+          priority = "P3";
+          priorityBadge = "stale";
+        }
+
+        let action = isFanBoosted
+          ? `Boosted to 100% RPM compensating for ${faultState.damagedFanId} until repair.`
+          : "Monitor headroom; safe.";
+        if (priority === "P1") {
+          action = detection === "COOLING_LOSS"
+            ? `Restart ${sensor.unit} (${sensor.col < 15 ? "West" : "East"}); shed IT load; setpoint locked.`
+            : `Lower setpoint / shift compute off ${sensor.id}; setpoint increases blocked.`;
+        } else if (priority === "P2") {
+          action = isFanDamaged
+            ? `Repair damaged fan on ${sensor.id}; nearby ${boostedIds.join(", ")} boosted to 100% until repaired.`
+            : detection === "COOLING_LOSS"
+              ? `Verify ${sensor.unit} supply; block setpoint increases; ETA crit ${etaCriticalMin !== null ? etaCriticalMin.toFixed(0) + "m" : "—"}.`
+              : `Hold setpoint — block warming; inspect ${sensor.id} aisle airflow.`;
+        } else if (priority === "P3") {
+          action = isStale
+            ? `Restore ${sensor.id} telemetry feed (stale sensor blocks warming).`
+            : isFanDegrading
+              ? `Pre-warning: inspect/service ${sensor.id} fan (${fanHealthPct}% health) before failure.`
+              : `Watch ${sensor.id} (${headroomC.toFixed(1)}°C to warning).`;
+        }
+
+        return {
+          ...sensor,
+          isStale,
+          tempC,
+          dTPerMin,
+          airflowPct,
+          fanHealthPct,
+          fanStatus,
+          fanBadge,
+          fanLabel,
+          detection,
+          detectionBadge,
+          detectionText,
+          headroomC,
+          etaWarningMin,
+          etaCriticalMin,
+          priority,
+          priorityBadge,
+          action
+        };
+      });
+    }
+
+    function evaluateSafetyRules(proposedSetpointC, sensors, availability, recoveryStage) {
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      const appliedSetpointC = spatial
+        ? spatialState.configuration.setpointTemperature - 273.15
+        : MODEL.setpointTemperature - 273.15;
+      const currentSetpointC = faultState.lastSafeSetpointC ?? appliedSetpointC;
+      const maxTempC = sensors.length
+        ? Math.max(...sensors.map(s => s.tempC))
+        : (spatial ? spatialState.maximumTemperature - 273.15 : state.temperature - 273.15);
+      const maxSlope = sensors.length ? Math.max(0, ...sensors.map(s => s.dTPerMin)) : 0;
+      const stepDelta = Math.max(0.5, proposedSetpointC - currentSetpointC);
+      const projected30mC = maxTempC + maxSlope * 30 * 0.65 + stepDelta * 0.85;
+      const staleSensors = sensors.filter(s => s.isStale);
+      const faultSensors = sensors.filter(s => s.detection === "COOLING_LOSS");
+      const damagedFans = sensors.filter(s => s.fanStatus === "damaged");
+
+      const rule1Pass = !availability.interrupted && faultSensors.length === 0 && damagedFans.length === 0;
+      const rule2Pass = recoveryStage !== "recovering_saturated" && recoveryStage !== "recovering_stabilizing";
+      const rule3Pass = maxTempC < 27.0;
+      const rule4Pass = projected30mC < 27.0;
+      const rule5Pass = staleSensors.length === 0;
+      const rule6Pass = timeS === 0 || (proposedSetpointC - currentSetpointC) <= 1.0 + 1e-9;
+
+      const rules = [
+        {
+          id: 1,
+          label: "Cooling system & fans healthy (no interruption)",
+          passed: rule1Pass,
+          detail: damagedFans.length
+            ? `Damaged fan on ${damagedFans.map(s => s.id).join(", ")} (nearby fans boosted) — setpoint increases blocked until repaired.`
+            : rule1Pass
+              ? `Plant capacity at ${Math.round(availability.globalFactor * 100)}% and fans healthy.`
+              : `Cooling fault on ${faultSensors.length ? faultSensors.map(s => s.id).slice(0, 4).join(", ") : "plant"} — setpoint increases blocked.`
+        },
+        {
+          id: 2,
+          label: "Hall thermally recovered & stabilized",
+          passed: rule2Pass,
+          detail: rule2Pass
+            ? "No active post-outage thermal recovery lag."
+            : "Hall is recovering after cooling returned — increases locked until stabilized."
+        },
+        {
+          id: 3,
+          label: "No sensor/cell in warning (≥27 °C) or critical (≥32 °C)",
+          passed: rule3Pass,
+          detail: rule3Pass
+            ? `Peak sensor ${maxTempC.toFixed(2)} °C (< 27.0 °C).`
+            : `Peak sensor at ${maxTempC.toFixed(2)} °C — warming blocked.`
+        },
+        {
+          id: 4,
+          label: "30-min projected peak stays below 27.0 °C",
+          passed: rule4Pass,
+          detail: rule4Pass
+            ? `Projected peak ${projected30mC.toFixed(2)} °C (< 27.0 °C).`
+            : `Projected peak ${projected30mC.toFixed(2)} °C would breach warning.`
+        },
+        {
+          id: 5,
+          label: "All sensor telemetry fresh (no dropout)",
+          passed: rule5Pass,
+          detail: rule5Pass
+            ? "All 12 sensors reporting fresh telemetry."
+            : `Stale telemetry on ${staleSensors.map(s => s.id).join(", ")} — cannot verify safe headroom.`
+        },
+        {
+          id: 6,
+          label: "Guarded setpoint step ≤ 1.0 °C while running",
+          passed: rule6Pass,
+          detail: rule6Pass
+            ? `Step within 1.0 °C guard.`
+            : `Step +${(proposedSetpointC - currentSetpointC).toFixed(1)} °C exceeds 1.0 °C guarded limit.`
+        }
+      ];
+
+      const canIncrease = rule1Pass && rule2Pass && rule3Pass && rule4Pass && rule5Pass && rule6Pass;
+      const failedRules = rules.filter(r => !r.passed);
+      return { canIncrease, rules, failedRules, currentSetpointC };
+    }
+
+    function drawTriageMap(sensors, availability) {
+      const canvas = elements.triageMapCanvas;
+      if (!canvas) return;
+      const spatial = currentMode() === "spatial";
+      const { context, width, height } = prepareCanvas(canvas);
+      context.clearRect(0, 0, width, height);
+
+      const margin = { left: 46, right: 16, top: 14, bottom: 34 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const cellWidth = plotWidth / SPATIAL_MODEL.cellsX;
+      const cellHeight = plotHeight / SPATIAL_MODEL.cellsY;
+      const plotBottom = margin.top + plotHeight;
+
+      const field = spatial ? spatialState.temperature : null;
+      const singleTempC = state.temperature - 273.15;
+
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          const tempC = spatial ? field[row][col] - 273.15 : singleTempC;
+          let fill = "#22c55e"; // Headroom < 24
+          if (tempC >= 32.0) fill = "#dc2626"; // Critical
+          else if (tempC >= 27.0) fill = "#f97316"; // Warning
+          else if (tempC >= 24.0) fill = "#eab308"; // Watch
+          const x = margin.left + col * cellWidth;
+          const y = plotBottom - (row + 1) * cellHeight;
+          context.fillStyle = fill;
+          context.globalAlpha = 0.24;
+          context.fillRect(x, y, cellWidth + 0.4, cellHeight + 0.4);
+        }
+      }
+      context.globalAlpha = 1;
+
+      // Rack rectangles
+      context.save();
+      context.strokeStyle = "rgba(15, 29, 54, 0.55)";
+      context.lineWidth = 1.5;
+      context.setLineDash([4, 3]);
+      for (const [c0, c1] of [[4, 9], [21, 26]]) {
+        context.strokeRect(
+          margin.left + c0 * cellWidth,
+          plotBottom - 15 * cellHeight,
+          (c1 - c0) * cellWidth,
+          10 * cellHeight
+        );
+      }
+      context.restore();
+
+      // Cooling bank status indicators
+      const coolingDist = spatial ? spatialState.configuration.coolingDistribution : "uniform";
+      if (coolingDist === "localized") {
+        const banks = [
+          { col: 0, factor: availability.westFactor, label: "CRAH-W" },
+          { col: SPATIAL_MODEL.cellsX - 1, factor: availability.eastFactor, label: "CRAH-E" }
+        ];
+        for (const bank of banks) {
+          const bx = margin.left + bank.col * cellWidth;
+          context.fillStyle = bank.factor < 0.5 ? "rgba(220, 38, 38, 0.35)" : "rgba(8, 127, 140, 0.28)";
+          context.strokeStyle = bank.factor < 0.5 ? "#dc2626" : "#087f8c";
+          context.lineWidth = 2;
+          context.fillRect(bx, margin.top, cellWidth, plotHeight);
+          context.strokeRect(bx, margin.top, cellWidth, plotHeight);
+        }
+      } else if (availability.globalFactor < 0.99) {
+        context.strokeStyle = "#dc2626";
+        context.lineWidth = 2.5;
+        context.strokeRect(margin.left, margin.top, plotWidth, plotHeight);
+      }
+
+      // Sensor pins
+      const tierColors = { P1: "#dc2626", P2: "#ea580c", P3: "#ca8a04", P4: "#15803d" };
+      for (const s of sensors) {
+        const cx = margin.left + (s.col + 0.5) * cellWidth;
+        const cy = plotBottom - (s.row + 0.5) * cellHeight;
+        if (s.fanStatus === "boosted") {
+          context.beginPath();
+          context.arc(cx, cy, 13, 0, Math.PI * 2);
+          context.strokeStyle = "#2563eb";
+          context.lineWidth = 2.2;
+          context.stroke();
+        }
+        context.beginPath();
+        context.arc(cx, cy, 9.5, 0, Math.PI * 2);
+        context.fillStyle = s.isStale ? "#64748b" : tierColors[s.priority];
+        context.fill();
+        context.lineWidth = 1.8;
+        context.strokeStyle = "#fff";
+        context.stroke();
+        context.fillStyle = "#fff";
+        context.font = "bold 9px Inter, system-ui, sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(s.id, cx, cy);
+      }
+
+      // Axes
+      context.strokeStyle = "#64748b";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(margin.left, margin.top);
+      context.lineTo(margin.left, plotBottom);
+      context.lineTo(margin.left + plotWidth, plotBottom);
+      context.stroke();
+      context.fillStyle = "#34445c";
+      context.font = "11px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "top";
+      for (let x = 0; x <= 30; x += 5) {
+        const px = margin.left + (x / 30) * plotWidth;
+        context.fillText(String(x), px, plotBottom + 5);
+      }
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      for (let y = 0; y <= 20; y += 5) {
+        const py = plotBottom - (y / 20) * plotHeight;
+        context.fillText(String(y), margin.left - 6, py);
+      }
+      context.textAlign = "center";
+      context.textBaseline = "bottom";
+      context.fillText("x (m) · Floor Triage Map (P1–P4 Sensor Overlay)", margin.left + plotWidth / 2, height - 1);
+    }
+
+    function renderOperationsPanels(spatialRatesSnapshot = null, precomputedAvailability = null) {
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      const coolingDist = spatial ? spatialState.configuration.coolingDistribution : "uniform";
+      const capacityW = spatial ? spatialState.configuration.coolingCapacity : state.configuration.coolingCapacity;
+      const availability = precomputedAvailability || computeCoolingAvailability(timeS, coolingDist);
+
+      const deliveredW = spatialRatesSnapshot
+        ? spatialRatesSnapshot.coolingW
+        : coolingDemand(state.temperature, capacityW, availability.globalFactor);
+      const maxTempC = spatialRatesSnapshot
+        ? spatialRatesSnapshot.maximumTemperature - 273.15
+        : state.temperature - 273.15;
+
+      const recoveryStage = currentRecoveryStage(availability, maxTempC, deliveredW, capacityW);
+      const sensors = sampleVirtualSensors(timeS, availability, recoveryStage);
+      const safety = evaluateSafetyRules(elements.setpoint.valueAsNumber, sensors, availability, recoveryStage);
+
+      // Fault controls badge & button label
+      elements.interruptToggleButton.textContent = faultState.manualInterrupted || availability.interrupted
+        ? "Restore Cooling"
+        : "Interrupt Cooling";
+      elements.interruptToggleButton.classList.toggle("active", faultState.manualInterrupted || availability.interrupted);
+      elements.staleSensorButton.textContent = faultState.staleSensorId
+        ? `Clear Stale (${faultState.staleSensorId})`
+        : "Toggle Stale Sensor";
+      elements.fanPrewarnButton.textContent = faultState.degradingFanId
+        ? `Clear Pre-Warn (${faultState.degradingFanId})`
+        : "Fan Pre-Warning";
+      elements.fanDamageButton.textContent = faultState.damagedFanId
+        ? `Repair Fan (${faultState.damagedFanId})`
+        : "Damage Fan";
+      elements.fanDamageButton.classList.toggle("active", Boolean(faultState.damagedFanId));
+
+      if (availability.interrupted) {
+        elements.faultStateBadge.textContent = `INTERRUPTED · ${Math.round(availability.globalFactor * 100)}%`;
+        elements.faultStateBadge.className = "badge-chip crit";
+      } else if (recoveryStage === "recovering_saturated" || recoveryStage === "recovering_stabilizing") {
+        elements.faultStateBadge.textContent = "RECOVERING";
+        elements.faultStateBadge.className = "badge-chip warn";
+      } else {
+        elements.faultStateBadge.textContent = "COOLING ACTIVE";
+        elements.faultStateBadge.className = "badge-chip ok";
+      }
+
+      // Top Operational Banner
+      elements.opsBanner.className = "ops-banner";
+      if (availability.interrupted) {
+        elements.opsBanner.classList.add("interrupted");
+        elements.opsBannerTitle.textContent = coolingDist === "localized" && availability.eastFactor > 0
+          ? "Localized Cooling Bank Interrupted (West CRAH Offline)"
+          : "Cooling System Interrupted — Active Fault Telemetry";
+        elements.opsBannerSub.textContent = `Sensors detect airflow drop & rising dT/dt. Built-in safety rules automatically block all setpoint increases.`;
+        elements.opsBannerBadge.textContent = `FAULT · ${Math.round(availability.globalFactor * 100)}% CAPACITY`;
+        elements.opsBannerBadge.className = "badge-chip crit";
+      } else if (recoveryStage === "recovering_saturated" || recoveryStage === "recovering_stabilizing") {
+        elements.opsBanner.classList.add("recovering");
+        elements.opsBannerTitle.textContent = "Cooling Returned — Hall Thermal Recovery in Progress";
+        elements.opsBannerSub.textContent = coolingDist === "localized"
+          ? "Perimeter columns cooling rapidly while interior rack zones clear heat via diffusion lag; setpoint increases remain locked."
+          : "All 600 cells actively cooling at high utilization; setpoint increases remain locked until thermal headroom stabilizes.";
+        elements.opsBannerBadge.textContent = `RECOVERING · ${coolingCapacityUtilization(deliveredW, capacityW).toFixed(0)}% LOAD`;
+        elements.opsBannerBadge.className = "badge-chip warn";
+      } else if (recoveryStage === "recovered") {
+        elements.opsBanner.classList.add("recovered");
+        elements.opsBannerTitle.textContent = "Hall Recovered — Thermal Headroom Restored";
+        elements.opsBannerSub.textContent = "Temperatures stabilized within setpoint band after cooling outage.";
+        elements.opsBannerBadge.textContent = "RECOVERED · SAFE";
+        elements.opsBannerBadge.className = "badge-chip ok";
+      } else {
+        elements.opsBannerTitle.textContent = "Normal Cooling Operation";
+        elements.opsBannerSub.textContent = spatial
+          ? `${coolingDist === "localized" ? "Localized perimeter CRAH (cols 0 & 29)" : "Uniform 600-cell cooling"} · Sensors nominal · Built-in safety gate active.`
+          : "Single-zone continuous cooling · Sensors nominal · Built-in safety gate active.";
+        elements.opsBannerBadge.textContent = "PLANT HEALTHY · 100%";
+        elements.opsBannerBadge.className = "badge-chip ok";
+      }
+
+      // Setpoint Safety Pill
+      if (safety.canIncrease) {
+        elements.setpointSafetyPill.className = "safety-pill unlocked";
+        elements.setpointSafetyPill.textContent = "Safety Gate: UNLOCKED · Setpoint adjustments permitted";
+      } else {
+        elements.setpointSafetyPill.className = "safety-pill locked";
+        elements.setpointSafetyPill.textContent =
+          `Safety Gate: LOCKED · Setpoint increases blocked (${safety.failedRules[0]?.label || "rule check"})`;
+      }
+
+      // Built-in Safety Rules List
+      elements.safetyGateBadge.textContent = safety.canIncrease ? "UNLOCKED" : "INCREASES BLOCKED";
+      elements.safetyGateBadge.className = `badge-chip ${safety.canIncrease ? "ok" : "crit"}`;
+      elements.safetyRulesList.innerHTML = safety.rules.map((r) => `
+        <li class="rule-item ${r.passed ? "" : "failed"}">
+          <span class="badge-chip ${r.passed ? "ok" : "crit"}">${r.passed ? "PASS" : "BLOCK"}</span>
+          <div>
+            <strong>${r.label}</strong>
+            <span class="rule-detail">${r.detail}</span>
+          </div>
+        </li>
+      `).join("");
+
+      // Sensor Telemetry Detection Table
+      const faultCount = sensors.filter(s => s.detection === "COOLING_LOSS" || s.detection === "CRITICAL").length;
+      const staleCount = sensors.filter(s => s.isStale).length;
+      elements.telemetryStatusBadge.textContent = faultCount > 0
+        ? `${faultCount} FAULT / CRIT`
+        : staleCount > 0
+          ? `${staleCount} STALE`
+          : recoveryStage.startsWith("recovering")
+            ? "RECOVERING"
+            : "ALL FRESH";
+      elements.telemetryStatusBadge.className = `badge-chip ${
+        faultCount > 0 ? "crit" : staleCount > 0 ? "stale" : recoveryStage.startsWith("recovering") ? "warn" : "ok"
+      }`;
+
+      elements.telemetryTableBody.innerHTML = sensors.map((s) => `
+        <tr>
+          <td><strong>${s.id}</strong> <span style="color:var(--muted);font-size:.73rem;">(${s.unit})</span></td>
+          <td class="mono">(${s.col}, ${s.row})</td>
+          <td class="mono">${s.tempC.toFixed(1)} °C</td>
+          <td class="mono">${s.dTPerMin >= 0 ? "+" : ""}${s.dTPerMin.toFixed(2)} °C/m</td>
+          <td class="mono">${s.airflowPct === null ? "N/A" : s.airflowPct + "%"}</td>
+          <td><span class="badge-chip ${s.fanBadge}">${s.fanLabel}</span></td>
+          <td><span class="badge-chip ${s.detectionBadge}">${s.detectionText}</span></td>
+        </tr>
+      `).join("");
+
+      // Emit threshold events into feed once per milestone
+      sensors.forEach((s) => {
+        if ((s.detection === "CRITICAL" || s.detection === "WARNING") && !faultState.loggedKeys.has(`${s.id}-${s.detection}`)) {
+          faultState.loggedKeys.add(`${s.id}-${s.detection}`);
+          logTelemetryEvent(
+            s.detection === "CRITICAL" ? "crit" : "warn",
+            `${s.id}_${s.detection}`,
+            `Sensor ${s.id} at (${s.col},${s.row}) reached ${s.tempC.toFixed(1)} °C (${s.dTPerMin >= 0 ? "+" : ""}${s.dTPerMin.toFixed(2)} °C/min).`,
+            timeS
+          );
+        }
+      });
+
+      if (faultState.eventLog.length === 0) {
+        elements.telemetryEventFeed.innerHTML = `<li><span class="event-time">${(timeS / 3600).toFixed(2)}h</span><span class="badge-chip ok">NOMINAL</span><span>Sensors polling at 10 s simulation steps. Trigger an interruption or stale sensor to observe telemetry detection.</span></li>`;
+      } else {
+        elements.telemetryEventFeed.innerHTML = faultState.eventLog.map((e) => `
+          <li>
+            <span class="event-time">${e.timeText}</span>
+            <span class="badge-chip ${e.severity}">${e.code}</span>
+            <span>${e.message}</span>
+          </li>
+        `).join("");
+      }
+
+      // Operator Triage Map & Priority Queue
+      const priorityRank = { P1: 0, P2: 1, P3: 2, P4: 3 };
+      const sortedTriage = [...sensors].sort((a, b) => {
+        const pr = priorityRank[a.priority] - priorityRank[b.priority];
+        return pr !== 0 ? pr : b.tempC - a.tempC;
+      });
+      const p1Count = sortedTriage.filter(s => s.priority === "P1").length;
+      const p2Count = sortedTriage.filter(s => s.priority === "P2").length;
+      elements.triageSummaryBadge.textContent = `${p1Count} P1 · ${p2Count} P2`;
+      elements.triageSummaryBadge.className = `badge-chip ${p1Count > 0 ? "crit" : p2Count > 0 ? "warn" : "ok"}`;
+
+      drawTriageMap(sensors, availability);
+      elements.triageQueueBody.innerHTML = sortedTriage.map((s) => `
+        <tr>
+          <td><span class="badge-chip ${s.priorityBadge}">${s.priority}</span></td>
+          <td><strong>${s.id}</strong> · ${s.role}<br><span style="color:var(--muted);font-size:.73rem;">${s.unit}</span></td>
+          <td class="mono">(${s.col}, ${s.row})</td>
+          <td class="mono">${s.tempC.toFixed(1)} °C<br><span style="color:var(--muted);font-size:.73rem;">${s.dTPerMin >= 0 ? "+" : ""}${s.dTPerMin.toFixed(2)} °C/m</span></td>
+          <td class="mono">${s.etaWarningMin === 0 ? "Breached" : s.etaWarningMin !== null ? `${s.etaWarningMin.toFixed(0)}m warn` : "Safe"}</td>
+          <td>${s.action}</td>
+        </tr>
+      `).join("");
+
+      // How the Hall Recovers After Cooling Returns
+      const stageNodes = elements.recoveryStages.querySelectorAll(".recovery-stage");
+      const activeIndex = recoveryStage === "recovering_saturated" ? 2
+        : recoveryStage === "recovering_stabilizing" ? 3
+        : recoveryStage === "recovered" ? 4
+        : 0;
+      stageNodes.forEach((node, idx) => {
+        const stepNum = idx + 1;
+        node.classList.remove("active", "done");
+        if (recoveryStage === "recovered" || (activeIndex > stepNum)) node.classList.add("done");
+        else if (activeIndex === stepNum) node.classList.add("active");
+      });
+
+      const phaseMap = {
+        normal: ["STANDBY", "info", "No interruption has occurred in this run yet. Select an outage scenario or press Interrupt Cooling to observe post-return hall recovery."],
+        interrupted: ["OUTAGE ACTIVE", "crit", `Cooling is interrupted (${Math.round(availability.globalFactor * 100)}% capacity). Heat is accumulating; recovery stages begin as soon as cooling returns.`],
+        recovering_saturated: ["STAGE 1–2 · SATURATED RECOVERY", "warn", coolingDist === "localized"
+          ? "Cooling returned. Perimeter CRAH columns (x=0, 29) cool rapidly while interior racks experience diffusion thermal lag; plant is pinned near 100% capacity."
+          : "Cooling returned. Uniform 600-cell cooling removes heat across the entire grid simultaneously at high capacity utilization."],
+        recovering_stabilizing: ["STAGE 3 · STABILIZING", "info", "Warning thresholds cleared. Hall is decaying toward setpoint equilibrium; safety gate remains locked until stabilized."],
+        recovered: ["STAGE 4 · RECOVERED", "ok", "Hall thermally stabilized below warning and setpoint thresholds; built-in safety gate unlocked."]
+      };
+      const [badgeTxt, badgeCls, narrativeTxt] = phaseMap[recoveryStage];
+      elements.recoveryPhaseBadge.textContent = badgeTxt;
+      elements.recoveryPhaseBadge.className = `badge-chip ${badgeCls}`;
+      elements.recoveryNarrative.textContent = narrativeTxt;
+
+      elements.recKpiOutagePeak.textContent = faultState.peakOutageTempC !== null
+        ? `${faultState.peakOutageTempC.toFixed(2)} °C` : "—";
+      elements.recKpiPostPeak.textContent = faultState.postReturnPeakTempC !== null
+        ? `${faultState.postReturnPeakTempC.toFixed(2)} °C` : "—";
+      elements.recKpiClearWarn.textContent = faultState.clearedWarningAtS !== null && faultState.restoredAtS !== null
+        ? `${((faultState.clearedWarningAtS - faultState.restoredAtS) / 60).toFixed(1)} min`
+        : (faultState.hasBeenInterrupted && faultState.restoredAtS !== null ? "Still ≥ 27 °C" : "—");
+      elements.recKpiSurgeEnergy.textContent = faultState.recoverySurgeJ > 0
+        ? `${joulesToKWh(faultState.recoverySurgeJ).toFixed(2)} kWh` : "—";
+    }
+
+    function runRecoveryScenario(coolingDistribution) {
+      const cfg = Object.freeze({
+        ...SPATIAL_BASELINE,
+        serverDistribution: "localized",
+        coolingDistribution
+      });
+      const outageCfg = {
+        mode: "scheduled_full",
+        startHours: 6.0,
+        durationHours: 2.0,
+        restartRampMin: 10,
+        manualInterrupted: false,
+        manualRestoredAtS: null
+      };
+      let field = createSpatialField(SPATIAL_MODEL.initialTemperature);
+      let outageField = null;
+      let peakOutageC = -Infinity;
+      let postReturnPeakC = -Infinity;
+      let clearedCritS = null;
+      let clearedWarnS = null;
+      let saturatedSteps = 0;
+      let integratedItJ = 0;
+      let integratedCoolingJ = 0;
+      let integratedPassiveJ = 0;
+      const startS = 6.0 * 3600;
+      const endS = 8.0 * 3600;
+
+      for (let step = 0; step < 8640; step++) {
+        const t = step * SPATIAL_MODEL.timeStep;
+        const avail = computeCoolingAvailability(t, coolingDistribution, outageCfg);
+        const { next, rates } = advanceSpatialField(field, cfg, avail);
+        field = next;
+        integratedItJ += rates.itHeatW * SPATIAL_MODEL.timeStep;
+        integratedCoolingJ += rates.coolingW * SPATIAL_MODEL.timeStep;
+        integratedPassiveJ += rates.passiveW * SPATIAL_MODEL.timeStep;
+
+        const nextT = t + SPATIAL_MODEL.timeStep;
+        const maxC = rates.maximumTemperature - 273.15;
+        if (t >= startS && t < endS) {
+          peakOutageC = Math.max(peakOutageC, maxC);
+          if (nextT >= endS && outageField === null) {
+            outageField = copySpatialField(field);
+          }
+        } else if (t >= endS) {
+          postReturnPeakC = Math.max(postReturnPeakC, maxC);
+          if (rates.coolingW >= cfg.coolingCapacity * 0.98) saturatedSteps++;
+          if (clearedCritS === null && maxC < 32.0) clearedCritS = t - endS;
+          if (clearedWarnS === null && maxC < 27.0) clearedWarnS = t - endS;
+        }
+      }
+
+      const finalRates = spatialRates(field, cfg);
+      const storedEnergyJ = MODEL.thermalCapacity * (finalRates.meanTemperature - SPATIAL_MODEL.initialTemperature);
+      const residualJ = storedEnergyJ - integratedItJ + integratedCoolingJ + integratedPassiveJ;
+      return {
+        coolingDistribution,
+        outageField: outageField || copySpatialField(field),
+        finalField: copySpatialField(field),
+        peakOutageC,
+        postReturnPeakC,
+        clearedCritMin: clearedCritS !== null ? (clearedCritS / 60).toFixed(1) + " min" : "Not cleared in 24h",
+        clearedWarnMin: clearedWarnS !== null ? (clearedWarnS / 60).toFixed(1) + " min" : "Not cleared in 24h",
+        saturatedMin: (saturatedSteps * SPATIAL_MODEL.timeStep / 60).toFixed(1) + " min",
+        finalMaxC: finalRates.maximumTemperature - 273.15,
+        finalMeanC: finalRates.meanTemperature - 273.15,
+        residualJ
+      };
+    }
+
+    async function compareUniformVsLocalizedRecovery() {
+      if (currentMode() !== "spatial" || comparisonRunning || spatialState.failed) return;
+      comparisonRunning = true;
+      elements.compareRecoveryButton.disabled = true;
+      elements.compareRecoveryButton.textContent = "Running recovery test…";
+      elements.recoveryComparisonCard.hidden = false;
+      elements.recoveryComparisonStatus.textContent = "Simulating 6–8 h full cooling outage & recovery for Uniform vs Localized Cooling…";
+      await new Promise(resolve => window.requestAnimationFrame(resolve));
+
+      try {
+        const uniformRes = runRecoveryScenario("uniform");
+        await new Promise(resolve => window.requestAnimationFrame(resolve));
+        const localizedRes = runRecoveryScenario("localized");
+
+        const fields = [
+          uniformRes.outageField,
+          localizedRes.outageField,
+          uniformRes.finalField,
+          localizedRes.finalField
+        ];
+        let minC = Infinity, maxC = -Infinity;
+        for (const f of fields) {
+          for (const row of f) {
+            for (const k of row) {
+              const c = k - 273.15;
+              minC = Math.min(minC, c);
+              maxC = Math.max(maxC, c);
+            }
+          }
+        }
+        elements.recoveryComparisonScale.textContent = `Shared temperature scale: ${minC.toFixed(2)} °C to ${maxC.toFixed(2)} °C`;
+        drawComparisonHeatmap(elements.recoveryHeatmapUniformOutage, uniformRes.outageField, { serverDistribution: "localized", coolingDistribution: "uniform", label: "Uniform Outage" }, minC, maxC);
+        drawComparisonHeatmap(elements.recoveryHeatmapLocalizedOutage, localizedRes.outageField, { serverDistribution: "localized", coolingDistribution: "localized", label: "Localized Outage" }, minC, maxC);
+        drawComparisonHeatmap(elements.recoveryHeatmapUniformFinal, uniformRes.finalField, { serverDistribution: "localized", coolingDistribution: "uniform", label: "Uniform Final" }, minC, maxC);
+        drawComparisonHeatmap(elements.recoveryHeatmapLocalizedFinal, localizedRes.finalField, { serverDistribution: "localized", coolingDistribution: "localized", label: "Localized Final" }, minC, maxC);
+
+        document.getElementById("recUniformPeakOutage").textContent = `${uniformRes.peakOutageC.toFixed(2)} °C`;
+        document.getElementById("recLocalizedPeakOutage").textContent = `${localizedRes.peakOutageC.toFixed(2)} °C`;
+        document.getElementById("recUniformOvershoot").textContent = `${uniformRes.postReturnPeakC.toFixed(2)} °C`;
+        document.getElementById("recLocalizedOvershoot").textContent = `${localizedRes.postReturnPeakC.toFixed(2)} °C`;
+        document.getElementById("recUniformClearCrit").textContent = uniformRes.clearedCritMin;
+        document.getElementById("recLocalizedClearCrit").textContent = localizedRes.clearedCritMin;
+        document.getElementById("recUniformClearWarn").textContent = uniformRes.clearedWarnMin;
+        document.getElementById("recLocalizedClearWarn").textContent = localizedRes.clearedWarnMin;
+        document.getElementById("recUniformSatDur").textContent = uniformRes.saturatedMin;
+        document.getElementById("recLocalizedSatDur").textContent = localizedRes.saturatedMin;
+        document.getElementById("recUniformFinal").textContent = `${uniformRes.finalMaxC.toFixed(2)} / ${uniformRes.finalMeanC.toFixed(2)} °C`;
+        document.getElementById("recLocalizedFinal").textContent = `${localizedRes.finalMaxC.toFixed(2)} / ${localizedRes.finalMeanC.toFixed(2)} °C`;
+        document.getElementById("recUniformResidual").textContent = `${uniformRes.residualJ.toExponential(3)} J`;
+        document.getElementById("recLocalizedResidual").textContent = `${localizedRes.residualJ.toExponential(3)} J`;
+
+        elements.recoveryComparisonStatus.textContent =
+          "Comparison complete: Uniform Cooling recovers directly across all cells, whereas Localized Cooling exhibits perimeter cooling first and prolonged interior diffusion lag.";
+      } finally {
+        comparisonRunning = false;
+        elements.compareRecoveryButton.disabled = false;
+        elements.compareRecoveryButton.textContent = "Compare Uniform vs Localized Recovery";
+      }
+    }
+
+    function handleSetpointInput() {
+      if (comparisonRunning) return;
+      const proposedC = elements.setpoint.valueAsNumber;
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      const coolingDist = spatial ? spatialState.configuration.coolingDistribution : "uniform";
+      const availability = computeCoolingAvailability(timeS, coolingDist);
+      const capacityW = spatial ? spatialState.configuration.coolingCapacity : state.configuration.coolingCapacity;
+      const deliveredW = spatial
+        ? spatialRates(spatialState.temperature, spatialState.configuration, availability).coolingW
+        : coolingDemand(state.temperature, capacityW, availability.globalFactor);
+      const maxTempC = spatial
+        ? spatialRates(spatialState.temperature, spatialState.configuration, availability).maximumTemperature - 273.15
+        : state.temperature - 273.15;
+      const recoveryStage = currentRecoveryStage(availability, maxTempC, deliveredW, capacityW);
+      const sensors = sampleVirtualSensors(timeS, availability, recoveryStage);
+      const safety = evaluateSafetyRules(proposedC, sensors, availability, recoveryStage);
+
+      // Automatically block any setpoint increases when built-in safety rules fail
+      if (proposedC > safety.currentSetpointC && !safety.canIncrease) {
+        elements.setpoint.value = String(safety.currentSetpointC);
+        updateControlLabels();
+        const reason = safety.failedRules.map(r => r.label).join("; ");
+        elements.setpointBlockAlert.hidden = false;
+        elements.setpointBlockAlert.textContent =
+          `Blocked setpoint increase to ${proposedC.toFixed(1)} °C — held at ${safety.currentSetpointC.toFixed(1)} °C (${reason}).`;
+        logTelemetryEvent(
+          "warn",
+          "SETPOINT_BLOCKED",
+          `Built-in safety rules automatically blocked raising setpoint from ${safety.currentSetpointC.toFixed(1)} °C to ${proposedC.toFixed(1)} °C (${reason}).`,
+          timeS
+        );
+        renderOperationsPanels();
+        return;
+      }
+
+      elements.setpointBlockAlert.hidden = true;
+      faultState.lastSafeSetpointC = proposedC;
+      if (spatial && timeS > 0) {
+        // Apply valid setpoint adjustments live during a spatial run
+        spatialState.configuration = Object.freeze({
+          ...spatialState.configuration,
+          setpointTemperature: proposedC + 273.15
+        });
+      }
+      handleParameterChange();
+      renderOperationsPanels();
+    }
+
+    function handleFaultControlsChange() {
+      faultState.mode = elements.interruptionMode.value;
+      faultState.startHours = Number(elements.interruptionStart.value);
+      faultState.durationHours = Number(elements.interruptionDuration.value);
+      faultState.restartRampMin = Number(elements.restartRampMin.value);
+      updateControlLabels();
+      updateModePresentation();
+      renderOperationsPanels();
+    }
+
+    elements.interruptToggleButton.addEventListener("click", () => {
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      if (!faultState.manualInterrupted) {
+        faultState.manualInterrupted = true;
+        faultState.manualRestoredAtS = null;
+        if (faultState.mode === "none") {
+          faultState.mode = "manual";
+          elements.interruptionMode.value = "manual";
+        }
+        logTelemetryEvent("crit", "MANUAL_OUTAGE", "Operator triggered manual cooling interruption.", timeS);
+      } else {
+        faultState.manualInterrupted = false;
+        faultState.manualRestoredAtS = timeS;
+        logTelemetryEvent("info", "MANUAL_RESTORE", "Operator restored cooling plant supply.", timeS);
+      }
+      updateModePresentation();
+      if (spatial) updateSpatialOutputs();
+      else updateOutputs(state.configuration);
+    });
+
+    elements.staleSensorButton.addEventListener("click", () => {
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      if (faultState.staleSensorId === null) {
+        faultState.staleSensorId = "A2";
+        logTelemetryEvent("warn", "SENSOR_DROPOUT", "Sensor A2 telemetry went stale (> freshness window). Warming automatically blocked.", timeS);
+      } else {
+        logTelemetryEvent("ok", "SENSOR_ONLINE", `Sensor ${faultState.staleSensorId} telemetry restored.`, timeS);
+        faultState.staleSensorId = null;
+      }
+      renderOperationsPanels();
+    });
+
+    elements.fanPrewarnButton.addEventListener("click", () => {
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      const target = elements.fanFaultTarget.value;
+      if (faultState.degradingFanId === target) {
+        logTelemetryEvent("ok", "FAN_SERVICED", `Fan pre-warning cleared on ${target}.`, timeS);
+        faultState.degradingFanId = null;
+      } else {
+        faultState.degradingFanId = target;
+        logTelemetryEvent("warn", "FAN_PRE_WARNING", `Fan health degraded to 64% on ${target} — pre-warning raised before thermal spike.`, timeS);
+      }
+      renderOperationsPanels();
+    });
+
+    elements.fanDamageButton.addEventListener("click", () => {
+      const spatial = currentMode() === "spatial";
+      const timeS = spatial ? spatialState.time : state.time;
+      const target = elements.fanFaultTarget.value;
+      if (faultState.damagedFanId !== null) {
+        const repairedId = faultState.damagedFanId;
+        faultState.damagedFanId = null;
+        logTelemetryEvent("ok", "FAN_REPAIRED", `Damaged fan on ${repairedId} repaired. Nearby boosted fans returned to normal RPM.`, timeS);
+      } else {
+        faultState.damagedFanId = target;
+        if (faultState.degradingFanId === target) faultState.degradingFanId = null;
+        const boosted = getBoostedNeighborsForDamaged(target);
+        logTelemetryEvent("crit", "FAN_DAMAGED", `Sensors detected damaged fan on ${target}. Nearby fans ${boosted.join(", ")} automatically boosted to 100% until repaired.`, timeS);
+      }
+      renderOperationsPanels();
+    });
+
+    elements.interruptionMode.addEventListener("change", handleFaultControlsChange);
+    [elements.interruptionStart, elements.interruptionDuration, elements.restartRampMin].forEach(el => {
+      el.addEventListener("input", handleFaultControlsChange);
+    });
+    elements.compareRecoveryButton.addEventListener("click", compareUniformVsLocalizedRecovery);
+
     function handleParameterChange() {
       if (comparisonRunning) return;
       updateControlLabels();
@@ -2723,9 +4394,10 @@
         }
       });
     }
-    [elements.workload, elements.ambient, elements.capacity, elements.setpoint].forEach(input => {
+    [elements.workload, elements.ambient, elements.capacity].forEach(input => {
       input.addEventListener("input", handleParameterChange);
     });
+    elements.setpoint.addEventListener("input", handleSetpointInput);
 
     window.addEventListener("resize", () => {
       if (currentMode() === "spatial") {
@@ -2733,8 +4405,12 @@
         if (spatialState.failed) return;
         drawSpatialCharts();
         drawSpatialHeatmap();
+        renderOperationsPanels();
       }
-      else drawCharts(state.configuration);
+      else {
+        drawCharts(state.configuration);
+        renderOperationsPanels();
+      }
     });
 
     updateModePresentation();

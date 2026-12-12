@@ -1,6 +1,14 @@
 # CoolSight
 
-Intelligent cooling monitor for data centres — zero-dependency Node.js API + web dashboard, plus an optional Expo mobile companion app.
+Intelligent cooling monitor & thermal simulator for data centres — zero-dependency Node.js API + web dashboard/simulator, standalone simulator, plus an optional Expo mobile companion app.
+
+## Key Capabilities
+
+- **Uniform vs. Localized Cooling Simulation & Fault Modeling:** Compare distributed 600-cell cooling against perimeter CRAH columns (`x=0, 29`) under scheduled or live cooling interruptions.
+- **Sensor Telemetry Detection & Fan Health Pre-Warning:** 12 virtual hall sensors detect airflow collapse, rapid `dT/dt` rises, fan degradation pre-warnings, and stale sensor dropouts. When sensors detect a damaged fan, nearby healthy fans automatically boost to 100% RPM until the damaged fan is repaired.
+- **Built-In Safety Rules (Automatic Setpoint Lock):** Six safety rules automatically block any setpoint increases in both the simulator UI and the REST API (`409 Conflict`) whenever cooling is interrupted, the hall is recovering, a rack is hot/forecast-breaching, or telemetry is stale.
+- **Triage Map for Operators:** Prioritized `P1–P4` floor map & queue with ETAs and concrete remediation actions.
+- **Post-Outage Hall Recovery:** Tracks 4-stage thermal recovery, cooling capacity saturation, and Uniform vs. Localized diffusion lag after cooling returns.
 
 ## Prerequisites
 

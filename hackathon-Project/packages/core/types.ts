@@ -4,6 +4,127 @@ export type RecommendationDirection = 'warm' | 'cool' | 'hold';
 
 export type DecisionAction = 'accept' | 'reject' | 'adjust';
 
+export type CoolingDistributionMode = 'uniform' | 'localized';
+
+export type CoolingInterruptionMode = 'none' | 'uniform_outage' | 'localized_bank';
+
+export type RecoveryPhase =
+  | 'normal'
+  | 'interrupted'
+  | 'recovering_saturated'
+  | 'recovering_stabilizing'
+  | 'recovered';
+
+export type TriagePriority = 'P1' | 'P2' | 'P3' | 'P4';
+
+export type TelemetryAlertCode =
+  | 'COOLING_INTERRUPTED'
+  | 'RAPID_TEMP_RISE'
+  | 'WARNING_BREACH'
+  | 'CRITICAL_BREACH'
+  | 'STALE_TELEMETRY'
+  | 'LOW_AIRFLOW'
+  | 'RECOVERY_ACTIVE'
+  | 'FAN_PRE_WARNING'
+  | 'FAN_DAMAGED'
+  | 'FAN_BOOST_ACTIVE';
+
+export type FanHealthStatus =
+  | 'healthy'
+  | 'degrading'
+  | 'damaged'
+  | 'boosted';
+
+export interface FanHealthInfo {
+  healthPct: number;
+  status: FanHealthStatus;
+  statusLabel: string;
+  rpmPct: number;
+  preWarningReason: string | null;
+  boostedByDamageOf: string[];
+  compensatedBy: string[];
+}
+
+export interface ZoneFanHealthSummary {
+  avgHealthPct: number;
+  status: 'healthy' | 'pre_warning' | 'damaged_compensating';
+  statusLabel: string;
+  damagedRackIds: string[];
+  preWarningRackIds: string[];
+  boostedRackIds: string[];
+  summaryText: string;
+}
+
+export interface FanCompensationState {
+  degradingRackIds: string[];
+  damagedRackIds: string[];
+  boostedRackIds: string[];
+  repairedCount: number;
+  activeSummary: string;
+}
+
+export interface CoolingInterruptionState {
+  active: boolean;
+  mode: CoolingInterruptionMode;
+  coolingDistribution: CoolingDistributionMode;
+  affectedZoneIds: string[];
+  affectedCoolingUnits: string[];
+  capacityRemainingPct: number;
+  startedAtSimTs: number | null;
+  restoredAtSimTs: number | null;
+  recoveryPhase: RecoveryPhase;
+}
+
+export interface TelemetryDetectionEvent {
+  id: string;
+  timestamp: number;
+  rackId: string;
+  zoneId: string;
+  coolingUnitId: string;
+  code: TelemetryAlertCode;
+  severity: 'info' | 'warning' | 'critical';
+  message: string;
+  inletTempC: number;
+  dTPerMin: number;
+  airflowPct: number | null;
+}
+
+export interface OperatorTriageEntry {
+  priority: TriagePriority;
+  priorityLabel: string;
+  rackId: string;
+  rackName: string;
+  zoneId: string;
+  zoneName: string;
+  coolingUnitId: string;
+  row: number;
+  col: number;
+  status: RackStatus;
+  inletTempC: number;
+  dTPerMin: number;
+  airflowPct: number | null;
+  headroomC: number;
+  etaToWarningMin: number | null;
+  etaToCriticalMin: number | null;
+  telemetryDetection: string;
+  recommendedAction: string;
+  setpointIncreaseBlocked: boolean;
+}
+
+export interface HallRecoverySummary {
+  phase: RecoveryPhase;
+  phaseLabel: string;
+  outageActive: boolean;
+  peakTempDuringOutageC: number | null;
+  coolingCapacityUtilizationPct: number;
+  affectedZonesCount: number;
+  recoveringZonesCount: number;
+  warningOrCriticalCount: number;
+  estimatedMinutesToStabilize: number | null;
+  safetyGateLocked: boolean;
+  summaryText: string;
+}
+
 export interface SiteConfig {
   warningTempC: number;       // default 27°C (PRD §6.3)
   criticalTempC: number;      // default 32°C (PRD §6.3)
@@ -55,6 +176,7 @@ export interface RackForecast {
   temp15mC: number;
   temp30mC: number;
   trendPer30mC: number;
+  dTPerMin: number;
   powerDeltaKw: number;
   airflowDeltaPct: number | null;
   primaryDriver: string;
@@ -71,6 +193,12 @@ export interface RackAssessment {
   headroomC: number;
   forecast: RackForecast;
   flags: string[];
+  telemetryAlerts: TelemetryAlertCode[];
+  coolingLossDetected: boolean;
+  fanHealth: FanHealthInfo;
+  triagePriority: TriagePriority;
+  etaToWarningMin: number | null;
+  etaToCriticalMin: number | null;
 }
 
 export interface SafetyRuleCheck {
@@ -89,6 +217,9 @@ export interface ZoneRecommendation {
   stepC: number;
   direction: RecommendationDirection;
   canProceed: boolean;
+  canIncreaseSetpoint: boolean;
+  coolingInterruptionActive: boolean;
+  blockedReason: string | null;
   headline: string;
   reason: string;
   safetyMarginC: number;
@@ -126,6 +257,7 @@ export interface ZoneSnapshot {
   totalPowerKw: number;
   avgAirflowPct: number | null;
   staleCount: number;
+  fanHealth: ZoneFanHealthSummary;
   racks: RackAssessment[];
   recommendation: ZoneRecommendation;
 }
@@ -140,6 +272,11 @@ export interface HallState {
   hvacPowerKw: number;
   config: SiteConfig;
   staleSimulatedRackIds: string[];
+  fanControl: FanCompensationState;
+  interruption: CoolingInterruptionState;
+  recovery: HallRecoverySummary;
+  triageMap: OperatorTriageEntry[];
+  telemetryDetections: TelemetryDetectionEvent[];
   zones: ZoneSnapshot[];
   watchList: RackAssessment[];
   auditLog: AuditEntry[];

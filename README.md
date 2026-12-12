@@ -9,8 +9,12 @@ An interactive browser simulator and a Jupyter notebook for studying how server 
 ## Main features
 
 - **Single-Zone simulation.** Follow the temperature and delivered cooling of one well-mixed thermal zone.
-- **2D Spatial simulation.** Explore a 30 × 20 grid with independent uniform or localized distributions for server heat and cooling.
-- **Operating controls.** Adjust server workload, maximum thermal cooling capacity, and ambient temperature in both modes. The cooling setpoint is adjustable in 2D Spatial mode and fixed at 24 °C in Single-Zone mode.
+- **2D Spatial simulation.** Explore a 30 × 20 grid with independent uniform or localized distributions for server heat and cooling, including Uniform vs. Localized cooling interruption and recovery behavior.
+- **Cooling interruption & sensor telemetry detection.** Simulate scheduled or live cooling outages (full plant or localized West CRAH bank) and observe 12 virtual rack sensors emit real-time airflow collapse, dT/dt spikes, threshold alarms, and stale-sensor detections.
+- **Built-in safety rules (automatic setpoint lock).** Six automated safety gates block any setpoint increases during cooling interruptions, post-outage recovery, hot racks (≥ 27 °C), 30-min forecast breaches, or stale sensor telemetry.
+- **Operator Triage Map.** Prioritized P1–P4 floor map and action queue pairing spatial risk with time-to-threshold ETAs and operator remediation steps.
+- **Hall recovery tracking & comparison.** Four-stage post-outage recovery tracking (capacity saturation, Uniform vs. Localized thermal diffusion lag, threshold clearance, and safety unlock) plus a side-by-side Uniform vs. Localized recovery comparison.
+- **Operating controls.** Adjust server workload, maximum thermal cooling capacity, ambient temperature, outage window, and restart ramp. The cooling setpoint is adjustable in 2D Spatial mode (guarded by built-in safety rules) and fixed at 24 °C in Single-Zone mode.
 - **Four-scenario comparison.** Compare all combinations of the two server heat maps and the two cooling maps under fixed baseline operating conditions.
 - **Charts and metrics.** View temperature and cooling histories, spatial heatmaps and hotspot locations, and thermal energy totals and balance residuals in the spatial comparison.
 

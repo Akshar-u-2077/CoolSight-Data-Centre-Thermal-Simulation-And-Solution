@@ -28,7 +28,16 @@ Select **2D Spatial Simulation** to view the temperature field on a 30 m × 20 m
 | Distribution | Uniform (default) | Localized |
 | --- | --- | --- |
 | Server heat | Spread evenly across the grid | Concentrated in two interior rack rectangles |
-| Cooling | Distributed across the grid, with local demand based on each cell’s temperature | Available only in the two outer columns |
+| Cooling | Distributed across the grid, with local demand based on each cell’s temperature; cools evenly during post-outage recovery | Available only in the two outer columns (West `x=0`, East `x=29`); interior racks clear heat via diffusion lag after cooling returns |
+
+### Cooling interruption, telemetry detection, safety gate, triage, and recovery
+
+- **Cooling interruption scenarios.** Choose **None (Baseline)**, **Scheduled Full Plant Outage**, **Scheduled Localized Bank Outage** (West CRAH offline / 50% capacity in Localized Cooling), or **Manual Live Trigger** (**Interrupt Cooling** / **Restore Cooling**), plus **Toggle Stale Sensor** for sensor-dropout testing.
+- **Sensor telemetry detection.** Twelve virtual sensors (`A1–A4`, `B1–B4`, `C1–C4`) sample grid temperatures, `dT/dt` (°C/min), fan health (`Healthy`, `Pre-Warning`, `Damaged`, `Boosted`), and local airflow %, emitting `COOLING_LOSS`, `FAN_PRE_WARNING`, `FAN_DAMAGED`, `FAN_BOOST_ACTIVE`, `RAPID_RISE`, `WARNING`, `CRITICAL`, `STALE`, and `RECOVERING` events into a live detection feed.
+- **Fan health pre-warning & automatic nearby-fan boost.** Degrading fan RPM/airflow drift triggers a pre-warning before thermal limits are crossed. If sensors detect a damaged fan, nearby healthy fans in the zone automatically boost to `100%` RPM until the damaged fan is repaired.
+- **Built-in safety rules automatically block setpoint increases.** Six built-in rules lock the **Cooling setpoint** slider against any upward increase (while still permitting decreases) whenever cooling is interrupted, the hall is recovering, any cell/sensor reaches ≥ 27 °C or is forecast to reach warning within 30 min, a sensor is stale, or a running step exceeds 1.0 °C.
+- **Triage Map for operators.** A live 2D floor triage map and priority queue (`P1` Critical → `P4` Stable) show coordinates, thermal slopes, ETAs to warning/critical limits, and immediate operator actions.
+- **How the hall recovers after cooling returns.** Tracks the four recovery stages (cooling restored & capacity saturation, perimeter vs. interior diffusion lag, threshold clearance, and safety gate re-arm) alongside **Compare Uniform vs Localized Recovery** for a 6–8 h outage experiment.
 
 Slider edits stay pending while the current 2D run continues. Select **Reset** to apply them. Changing either distribution resets the run immediately and uses the last applied numeric settings. To apply pending slider edits as well, select **Reset** before **Start**. Switching modes stops the current run and sets the selected mode back to time zero using its own applied settings.
 
