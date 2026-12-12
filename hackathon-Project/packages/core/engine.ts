@@ -1,4 +1,5 @@
 import type {
+  OperatorTriageEntry,
   RackAssessment,
   RackForecast,
   RackMeta,
@@ -6,6 +7,7 @@ import type {
   SafetyRuleCheck,
   SiteConfig,
   TelemetryReading,
+  TriagePriority,
   ZoneMeta,
   ZoneRecommendation,
   ZoneSnapshot,
@@ -337,4 +339,70 @@ export function buildZoneSnapshot(
     racks: assessments,
     recommendation: buildZoneRecommendation(zone, currentSetpointC, assessments, config),
   };
+}
+
+export function buildOperatorTriageMap(zones: ZoneSnapshot[]): OperatorTriageEntry[] {
+  const priorityOrder: Record<TriagePriority, number> = { P1: 0, P2: 1, P3: 2, P4: 3 };
+  const priorityLabels: Record<TriagePriority, string> = {
+    P1: 'P1 · Immediate Action',
+    P2: 'P2 · Elevated Risk',
+    P3: 'P3 · Watch / Sensor Check',
+    P4: 'P4 · Stable Headroom',
+  };
+
+  const entries: OperatorTriageEntry[] = [];
+  for (const z of zones) {
+    for (const r of z.racks) {
+      const slopePerMin = Math.max(0, r.forecast.trendPer30mC / 30);
+      const etaToWarningMin =
+        r.headroomC <= 0 ? 0 : slopePerMin > 0.01 ? round1(r.headroomC / slopePerMin) : null;
+
+      let priority: TriagePriority = 'P4';
+      if (r.status === 'critical') priority = 'P1';
+      else if (r.status === 'warning' || (etaToWarningMin !== null && etaToWarningMin <= 20)) priority = 'P2';
+      else if (r.status === 'watch' || r.isStale) priority = 'P3';
+
+      let telemetryDetection = 'Nominal telemetry';
+      if (r.isStale) telemetryDetection = `Sensor stale (${r.ageSeconds}s old)`;
+      else if (r.status === 'critical') telemetryDetection = `Critical thermal breach (${r.reading.inletTempC.toFixed(1)} °C)`;
+      else if (r.status === 'warning') telemetryDetection = `Warning threshold (${r.reading.inletTempC.toFixed(1)} °C)`;
+      else if (r.status === 'watch') telemetryDetection = `Elevated watch (${r.reading.inletTempC.toFixed(1)} °C)`;
+
+      let recommendedAction = 'Maintain monitoring; headroom available.';
+      if (priority === 'P1') {
+        recommendedAction = `Lower ${z.zone.coolingUnitId} setpoint; inspect ${r.rack.id} airflow & shift heavy compute.`;
+      } else if (priority === 'P2') {
+        recommendedAction = `Hold ${z.zone.coolingUnitId} setpoint; check ${r.rack.id} aisle airflow and workload.`;
+      } else if (priority === 'P3') {
+        recommendedAction = r.isStale
+          ? `Inspect ${r.rack.id} sensor link (stale telemetry).`
+          : `Watch ${r.rack.id} approach margin (${r.headroomC.toFixed(1)} °C headroom).`;
+      }
+
+      entries.push({
+        priority,
+        priorityLabel: priorityLabels[priority],
+        rackId: r.rack.id,
+        rackName: r.rack.name,
+        zoneId: z.zone.id,
+        zoneName: z.zone.name,
+        coolingUnitId: z.zone.coolingUnitId,
+        row: r.rack.row,
+        col: r.rack.col,
+        status: r.status,
+        inletTempC: r.reading.inletTempC,
+        airflowPct: r.reading.airflowPct,
+        headroomC: r.headroomC,
+        etaToWarningMin,
+        telemetryDetection,
+        recommendedAction,
+      });
+    }
+  }
+
+  return entries.sort((a, b) => {
+    const pd = priorityOrder[a.priority] - priorityOrder[b.priority];
+    if (pd !== 0) return pd;
+    return a.headroomC - b.headroomC;
+  });
 }

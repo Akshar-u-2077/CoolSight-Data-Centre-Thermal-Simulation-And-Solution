@@ -4,6 +4,27 @@ export type RecommendationDirection = 'warm' | 'cool' | 'hold';
 
 export type DecisionAction = 'accept' | 'reject' | 'adjust';
 
+export type TriagePriority = 'P1' | 'P2' | 'P3' | 'P4';
+
+export interface OperatorTriageEntry {
+  priority: TriagePriority;
+  priorityLabel: string;
+  rackId: string;
+  rackName: string;
+  zoneId: string;
+  zoneName: string;
+  coolingUnitId: string;
+  row: number;
+  col: number;
+  status: RackStatus;
+  inletTempC: number;
+  airflowPct: number | null;
+  headroomC: number;
+  etaToWarningMin: number | null;
+  telemetryDetection: string;
+  recommendedAction: string;
+}
+
 export interface SiteConfig {
   warningTempC: number;       // default 27°C (PRD §6.3)
   criticalTempC: number;      // default 32°C (PRD §6.3)
@@ -140,6 +161,7 @@ export interface HallState {
   hvacPowerKw: number;
   config: SiteConfig;
   staleSimulatedRackIds: string[];
+  triageMap: OperatorTriageEntry[];
   zones: ZoneSnapshot[];
   watchList: RackAssessment[];
   auditLog: AuditEntry[];

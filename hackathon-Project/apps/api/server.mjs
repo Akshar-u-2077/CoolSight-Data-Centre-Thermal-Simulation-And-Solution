@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_SITE_CONFIG, buildZoneSnapshot } from '../../packages/core/engine.ts';
+import { DEFAULT_SITE_CONFIG, buildZoneSnapshot, buildOperatorTriageMap } from '../../packages/core/engine.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,6 +113,7 @@ function getCurrentHallState() {
     hvacPowerKw: currentFrame.hvacPowerKw,
     config: store.config,
     staleSimulatedRackIds: store.staleSimulatedRackIds,
+    triageMap: buildOperatorTriageMap(zones),
     zones,
     watchList,
     auditLog: [...store.auditLog].reverse().slice(0, 50),

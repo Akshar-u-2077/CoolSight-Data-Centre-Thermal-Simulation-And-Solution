@@ -440,6 +440,76 @@
       .heatmap-legend { margin-left: 46px; }
       details { margin-right: 14px; margin-left: 14px; }
     }
+
+    .ops-card {
+      margin-top: 14px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .ops-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .ops-card-head h3 { margin: 0; }
+    .ops-sub { margin: 0 0 10px; color: var(--muted); font-size: .83rem; }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: .74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-chip.ok { background: #dcfce7; color: #166534; }
+    .badge-chip.warn { background: #fef3c7; color: #92400e; }
+    .badge-chip.crit { background: #fee2e2; color: #991b1b; }
+    .badge-chip.stale { background: #e2e8f0; color: #334155; }
+    .triage-canvas-wrap { margin-bottom: 12px; }
+    .triage-canvas-wrap canvas { height: 340px; }
+    .triage-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 6px 0 12px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .triage-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .triage-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .triage-table-wrap {
+      overflow-x: auto;
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .ops-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .ops-table th, .ops-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #e6eef8;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .ops-table th {
+      position: sticky;
+      top: 0;
+      background: var(--blue-pale);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      z-index: 1;
+    }
+    .ops-table .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -686,6 +756,41 @@
         <canvas id="coolingChart" role="img" aria-label="Line chart of active thermal cooling demand in kilowatts over simulation time in hours, including cooling capacity"></canvas>
       </div>
 
+      <section class="ops-card" aria-labelledby="triage-map-title">
+        <div class="ops-card-head">
+          <h3 id="triage-map-title">Triage map for operators</h3>
+          <span id="triageSummaryBadge" class="badge-chip ok">0 P1 · 0 P2</span>
+        </div>
+        <p class="ops-sub">
+          Prioritized floor map &amp; action queue pairing spatial thermal risk with sensor telemetry, ETA to warning/critical limits, and immediate operator actions.
+        </p>
+        <div class="triage-canvas-wrap">
+          <canvas id="triageMapCanvas" role="img" aria-label="Operator triage floor map showing thermal risk tiers and P1 through P4 sensor pins"></canvas>
+        </div>
+        <div class="triage-legend" aria-label="Operator triage legend">
+          <span><i class="triage-swatch" style="background:#16a34a;"></i> P4 Headroom (&lt; 24 °C)</span>
+          <span><i class="triage-swatch" style="background:#eab308;"></i> P3 Watch (24–27 °C / Stale)</span>
+          <span><i class="triage-swatch" style="background:#f97316;"></i> P2 Warning (27–32 °C / Cooling Fault)</span>
+          <span><i class="triage-swatch" style="background:#dc2626;"></i> P1 Critical (≥ 32 °C / Immediate)</span>
+          <span><i class="triage-swatch" style="background:#64748b;"></i> Stale / Offline Sensor</span>
+        </div>
+        <div class="triage-table-wrap">
+          <table class="ops-table" aria-label="Operator triage priority queue">
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Sensor / Unit</th>
+                <th>Loc (x,y)</th>
+                <th>Temp &amp; Slope</th>
+                <th>ETA Limit</th>
+                <th>Operator Action</th>
+              </tr>
+            </thead>
+            <tbody id="triageQueueBody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="validation" class="validation pending" aria-live="polite">
         <h3>Notebook baseline comparison</h3>
         <p id="validationResult">Available when a simulation run finishes.</p>
@@ -803,7 +908,10 @@
       temperatureChartTitle: document.getElementById("temperatureChartTitle"),
       temperatureChartDescription: document.getElementById("temperatureChartDescription"),
       coolingChartTitle: document.getElementById("coolingChartTitle"),
-      coolingChartDescription: document.getElementById("coolingChartDescription")
+      coolingChartDescription: document.getElementById("coolingChartDescription"),
+      triageSummaryBadge: document.getElementById("triageSummaryBadge"),
+      triageMapCanvas: document.getElementById("triageMapCanvas"),
+      triageQueueBody: document.getElementById("triageQueueBody")
     };
 
     const state = {
@@ -1100,6 +1208,7 @@
         (reachedCapacity ? "reached" : "not reached");
       elements.capacityStatus.className =
         `metric-value ${reachedCapacity ? "capacity-reached" : "capacity-not-reached"}`;
+      renderTriageMap();
     }
 
     function drawAxes(context, width, height, margin, xMax, yMin, yMax, yLabel) {
@@ -2076,6 +2185,7 @@
         (reachedCapacity ? "reached" : "not reached");
       elements.capacityStatus.className =
         `metric-value ${reachedCapacity ? "capacity-reached" : "capacity-not-reached"}`;
+      renderTriageMap();
     }
 
     function drawSpatialCharts() {
@@ -2727,6 +2837,178 @@
       input.addEventListener("input", handleParameterChange);
     });
 
+    const TRIAGE_SENSORS = Object.freeze([
+      { id: "A1", unit: "CRAH-A1", role: "App Tier", col: 2, row: 4 },
+      { id: "A2", unit: "CRAH-A1", role: "Cache Node", col: 4, row: 6 },
+      { id: "A3", unit: "CRAH-A1", role: "Backup Storage", col: 25, row: 6 },
+      { id: "A4", unit: "CRAH-A1", role: "Network Core", col: 27, row: 4 },
+      { id: "B1", unit: "CRAH-B1", role: "Web Proxy", col: 5, row: 9 },
+      { id: "B2", unit: "CRAH-B1", role: "API Cluster", col: 7, row: 10 },
+      { id: "B3", unit: "CRAH-B1", role: "Primary DB", col: 22, row: 10 },
+      { id: "B4", unit: "CRAH-B1", role: "Queue Broker", col: 24, row: 9 },
+      { id: "C1", unit: "CRAH-C1", role: "GPU Node 1", col: 5, row: 13 },
+      { id: "C2", unit: "CRAH-C1", role: "GPU Node 2", col: 7, row: 14 },
+      { id: "C3", unit: "CRAH-C1", role: "GPU Node 3", col: 22, row: 14 },
+      { id: "C4", unit: "CRAH-C1", role: "GPU Node 4", col: 24, row: 13 }
+    ]);
+    const prevTriageTemps = {};
+
+    function sampleTriageSensors(timeS) {
+      const spatial = currentMode() === "spatial";
+      const field = spatial ? spatialState.temperature : null;
+      const singleTempC = state.temperature - 273.15;
+
+      return TRIAGE_SENSORS.map((sensor) => {
+        const tempC = spatial ? field[sensor.row][sensor.col] - 273.15 : singleTempC;
+        const prev = prevTriageTemps[sensor.id];
+        let dTPerMin = 0;
+        if (prev && timeS > prev.timeS) {
+          dTPerMin = ((tempC - prev.tempC) / (timeS - prev.timeS)) * 60;
+        }
+        if (!prev || timeS > prev.timeS) {
+          prevTriageTemps[sensor.id] = { tempC, timeS };
+        }
+
+        const headroomC = 27.0 - tempC;
+        const slopeForEta = Math.max(dTPerMin, 0);
+        const etaWarningMin = tempC >= 27.0 ? 0 : slopeForEta > 0.01 ? (27.0 - tempC) / slopeForEta : null;
+
+        let priority = "P4";
+        let priorityBadge = "ok";
+        if (tempC >= 32.0) {
+          priority = "P1";
+          priorityBadge = "crit";
+        } else if (tempC >= 27.0 || (etaWarningMin !== null && etaWarningMin <= 20)) {
+          priority = "P2";
+          priorityBadge = "warn";
+        } else if (tempC >= 24.0 || dTPerMin >= 0.08) {
+          priority = "P3";
+          priorityBadge = "stale";
+        }
+
+        let action = "Monitor headroom; safe.";
+        if (priority === "P1") {
+          action = `Lower setpoint / shift compute off ${sensor.id}.`;
+        } else if (priority === "P2") {
+          action = `Hold setpoint; inspect ${sensor.id} aisle airflow.`;
+        } else if (priority === "P3") {
+          action = `Watch ${sensor.id} (${headroomC.toFixed(1)}°C to warning).`;
+        }
+
+        return { ...sensor, tempC, dTPerMin, etaWarningMin, priority, priorityBadge, action };
+      });
+    }
+
+    function drawTriageMap(sensors) {
+      const canvas = elements.triageMapCanvas;
+      if (!canvas) return;
+      const spatial = currentMode() === "spatial";
+      const { context, width, height } = prepareCanvas(canvas);
+      context.clearRect(0, 0, width, height);
+
+      const margin = { left: 46, right: 16, top: 14, bottom: 34 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const cellWidth = plotWidth / SPATIAL_MODEL.cellsX;
+      const cellHeight = plotHeight / SPATIAL_MODEL.cellsY;
+      const plotBottom = margin.top + plotHeight;
+      const field = spatial ? spatialState.temperature : null;
+      const singleTempC = state.temperature - 273.15;
+
+      for (let row = 0; row < SPATIAL_MODEL.cellsY; row++) {
+        for (let col = 0; col < SPATIAL_MODEL.cellsX; col++) {
+          const tempC = spatial ? field[row][col] - 273.15 : singleTempC;
+          let fill = "#22c55e";
+          if (tempC >= 32.0) fill = "#dc2626";
+          else if (tempC >= 27.0) fill = "#f97316";
+          else if (tempC >= 24.0) fill = "#eab308";
+          const x = margin.left + col * cellWidth;
+          const y = plotBottom - (row + 1) * cellHeight;
+          context.fillStyle = fill;
+          context.globalAlpha = 0.24;
+          context.fillRect(x, y, cellWidth + 0.4, cellHeight + 0.4);
+        }
+      }
+      context.globalAlpha = 1;
+
+      context.save();
+      context.strokeStyle = "rgba(15, 29, 54, 0.55)";
+      context.lineWidth = 1.5;
+      context.setLineDash([4, 3]);
+      for (const [c0, c1] of [[4, 9], [21, 26]]) {
+        context.strokeRect(
+          margin.left + c0 * cellWidth,
+          plotBottom - 15 * cellHeight,
+          (c1 - c0) * cellWidth,
+          10 * cellHeight
+        );
+      }
+      context.restore();
+
+      const tierColors = { P1: "#dc2626", P2: "#ea580c", P3: "#ca8a04", P4: "#15803d" };
+      for (const s of sensors) {
+        const cx = margin.left + (s.col + 0.5) * cellWidth;
+        const cy = plotBottom - (s.row + 0.5) * cellHeight;
+        context.beginPath();
+        context.arc(cx, cy, 9.5, 0, Math.PI * 2);
+        context.fillStyle = tierColors[s.priority];
+        context.fill();
+        context.lineWidth = 1.8;
+        context.strokeStyle = "#fff";
+        context.stroke();
+        context.fillStyle = "#fff";
+        context.font = "bold 9px Inter, system-ui, sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(s.id, cx, cy);
+      }
+
+      context.strokeStyle = "#64748b";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(margin.left, margin.top);
+      context.lineTo(margin.left, plotBottom);
+      context.lineTo(margin.left + plotWidth, plotBottom);
+      context.stroke();
+      context.fillStyle = "#34445c";
+      context.font = "11px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "top";
+      for (let x = 0; x <= 30; x += 5) {
+        context.fillText(String(x), margin.left + (x / 30) * plotWidth, plotBottom + 5);
+      }
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      for (let y = 0; y <= 20; y += 5) {
+        context.fillText(String(y), margin.left - 6, plotBottom - (y / 20) * plotHeight);
+      }
+      context.textAlign = "center";
+      context.textBaseline = "bottom";
+      context.fillText("x (m) · Floor Triage Map (P1–P4 Sensor Overlay)", margin.left + plotWidth / 2, height - 1);
+    }
+
+    function renderTriageMap() {
+      const timeS = currentMode() === "spatial" ? spatialState.time : state.time;
+      const sensors = sampleTriageSensors(timeS);
+      const priorityRank = { P1: 0, P2: 1, P3: 2, P4: 3 };
+      const sorted = [...sensors].sort((a, b) => (priorityRank[a.priority] - priorityRank[b.priority]) || (b.tempC - a.tempC));
+      const p1 = sorted.filter(s => s.priority === "P1").length;
+      const p2 = sorted.filter(s => s.priority === "P2").length;
+      elements.triageSummaryBadge.textContent = `${p1} P1 · ${p2} P2`;
+      elements.triageSummaryBadge.className = `badge-chip ${p1 > 0 ? "crit" : p2 > 0 ? "warn" : "ok"}`;
+      drawTriageMap(sensors);
+      elements.triageQueueBody.innerHTML = sorted.map((s) => `
+        <tr>
+          <td><span class="badge-chip ${s.priorityBadge}">${s.priority}</span></td>
+          <td><strong>${s.id}</strong> · ${s.role}<br><span style="color:var(--muted);font-size:.73rem;">${s.unit}</span></td>
+          <td class="mono">(${s.col}, ${s.row})</td>
+          <td class="mono">${s.tempC.toFixed(1)} °C<br><span style="color:var(--muted);font-size:.73rem;">${s.dTPerMin >= 0 ? "+" : ""}${s.dTPerMin.toFixed(2)} °C/m</span></td>
+          <td class="mono">${s.etaWarningMin === 0 ? "Breached" : s.etaWarningMin !== null ? `${s.etaWarningMin.toFixed(0)}m warn` : "Safe"}</td>
+          <td>${s.action}</td>
+        </tr>
+      `).join("");
+    }
+
     window.addEventListener("resize", () => {
       if (currentMode() === "spatial") {
         redrawComparisonHeatmaps();
@@ -2735,6 +3017,7 @@
         drawSpatialHeatmap();
       }
       else drawCharts(state.configuration);
+      renderTriageMap();
     });
 
     updateModePresentation();
