@@ -71,6 +71,3 @@ The lumped heat-transfer model draws on Bergman et al., *Fundamentals of Heat an
 
 See [REFERENCES.md](REFERENCES.md) and the [bibliographic notes](documentation/11_References_and_Citations.md#verified-project-references).
 
-## AI assistance
-
-AI coding and writing assistants supported software development and documentation.
